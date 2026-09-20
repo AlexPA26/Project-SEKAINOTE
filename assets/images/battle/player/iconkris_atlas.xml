@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with TexturePacker https://www.codeandweb.com/texturepacker -->
+<!-- $TexturePacker:SmartUpdate:a3d5a8d418d048596b5b5d2c0351b717:40b25b616147974c187a068fcddb9f05:59e9c1f532f85dc2716a3dd4a37c22ae$ -->
+<TextureAtlas imagePath="iconkris_atlas.png" width="352" height="24">
+    <SubTexture name="icon_head_normal" x="0" y="0" width="32" height="24"/>
+    <SubTexture name="icon_head_attack" x="32" y="0" width="32" height="24"/>
+    <SubTexture name="icon_head_act" x="64" y="0" width="32" height="24"/>
+    <SubTexture name="icon_head_item" x="96" y="0" width="32" height="24"/>
+    <SubTexture name="icon_head_defend" x="128" y="0" width="32" height="24"/>
+    <SubTexture name="icon_head_dummy" x="160" y="0" width="32" height="24"/>
+    <SubTexture name="icon_head_dummy1" x="192" y="0" width="32" height="24"/>
+    <SubTexture name="icon_head_dummy2" x="224" y="0" width="32" height="24"/>
+    <SubTexture name="icon_head_faint" x="256" y="0" width="32" height="24"/>
+    <SubTexture name="icon_head_sleep" x="288" y="0" width="32" height="24"/>
+    <SubTexture name="icon_head_cross" x="320" y="0" width="32" height="24"/>
+</TextureAtlas>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with TexturePacker https://www.codeandweb.com/texturepacker -->
+<!-- $TexturePacker:SmartUpdate:6bf0514c807ea14151d080e1bf7c2b2c:4fd18c05e23b69f73cc15713548efb7f:bafcd2d75149a79f340221dd1e51a40d$ -->
+<TextureAtlas imagePath="player_ow_sprites.png" width="57" height="228">
+    <SubTexture name="player_ow_down01" x="0" y="0" width="19" height="38"/>
+    <SubTexture name="player_ow_down02" x="19" y="0" width="19" height="38"/>
+    <SubTexture name="player_ow_down03" x="38" y="0" width="19" height="38"/>
+    <SubTexture name="player_ow_down04" x="0" y="38" width="19" height="38"/>
+    <SubTexture name="player_ow_left01" x="19" y="38" width="19" height="38"/>
+    <SubTexture name="player_ow_left02" x="38" y="38" width="19" height="38"/>
+    <SubTexture name="player_ow_left03" x="0" y="76" width="19" height="38"/>
+    <SubTexture name="player_ow_left04" x="19" y="76" width="19" height="38"/>
+    <SubTexture name="player_ow_right01" x="38" y="76" width="19" height="38"/>
+    <SubTexture name="player_ow_right02" x="0" y="114" width="19" height="38"/>
+    <SubTexture name="player_ow_right03" x="19" y="114" width="19" height="38"/>
+    <SubTexture name="player_ow_right04" x="38" y="114" width="19" height="38"/>
+    <SubTexture name="player_ow_up01" x="0" y="152" width="19" height="38"/>
+    <SubTexture name="player_ow_up02" x="19" y="152" width="19" height="38"/>
+    <SubTexture name="player_ow_up03" x="38" y="152" width="19" height="38"/>
+    <SubTexture name="player_ow_up04" x="0" y="190" width="19" height="38"/>
+</TextureAtlas>

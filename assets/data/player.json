@@ -1,0 +1,10 @@
+{
+    "stats":
+    {
+        "level": 1,
+        "health": 85,
+        "attack": 15,
+        "defense": 5,
+        "speed": 10
+    }
+}

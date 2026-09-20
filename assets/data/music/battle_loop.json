@@ -1,0 +1,10 @@
+{
+    "track":
+    {
+        "name": "normal_battle",
+        "file": "assets/data/music/normal_battle.ogg",
+        "loop": true,
+        "loop_start": 3.400,
+        "loop_end": 78.858
+    }
+}
