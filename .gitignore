@@ -1,3 +1,5 @@
 export/
 *.iml
 .private/
+.vscode/
+.debug/

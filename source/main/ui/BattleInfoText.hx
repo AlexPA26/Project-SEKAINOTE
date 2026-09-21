@@ -13,12 +13,14 @@ class BattleInfoText extends FlxText
     var charIndex:Int = 0;
     var typeTimer:Float = 0;
     public var isTyping:Bool = false;
+    public var canSkip:Bool = true;
     var onComplete:Void->Void;
 
-    public function new(x:Float, y:Float, content:String, ?onDone:Void->Void)
+    public function new(x:Float, y:Float, content:String, ?onDone:Void->Void, skippable:Bool = true)
     {
         super(x, y, 0, "");
 
+        canSkip = skippable;
         fullText = content;
         onComplete = onDone;
         
@@ -64,9 +66,10 @@ class BattleInfoText extends FlxText
 
     }
 
-    public function displayNewText(newContent:String):Void
+    public function displayNewText(newContent:String, skippable:Bool = true):Void
     {
         fullText = newContent;
+        canSkip = skippable;
         visible = true;
         startTyping();
     }

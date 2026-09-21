@@ -53,7 +53,7 @@ class BattleSubState extends FlxSubState
         super.create();
         overworldPlayer.visible = false;
         
-        var battleType:String = "normal";
+        var battleType:String = "jevil";
         
         battleBG = new NormalBattleBG(battleType);
         add(battleBG);
@@ -133,7 +133,24 @@ class BattleSubState extends FlxSubState
         {
             setState(ACTING);
             actUI.visible = false;
-            battleInfo.displayNewText("* " + selectedAct.check_text);
+
+            var textIndex = selectedAct.useCount;
+            if (textIndex >= selectedAct.dialogues.length) 
+            {
+                textIndex = selectedAct.dialogues.length - 1;
+            }
+
+            battleInfo.displayNewText("* " + selectedAct.dialogues[textIndex], false);
+            
+            if (selectedAct.useCount == 0)
+            {
+                // EXAMPLE: Update stats here
+                // activeEnemyBattle.currentMercy += selectedAct.mercy_increase;
+                // activeEnemyBattle.attack -= selectedAct.attack_decrease;
+                trace("First time using " + selectedAct.name + "! Applying stat modifiers.");
+            }
+            
+            selectedAct.useCount++;
         };
     }
 
@@ -178,8 +195,7 @@ class BattleSubState extends FlxSubState
         {
             if (FlxG.keys.justPressed.Z || FlxG.keys.justPressed.ENTER)
             {
-                if (battleInfo.isTyping) battleInfo.finishTyping();
-                else
+                if (!battleInfo.isTyping) 
                 {
                     setState(MENU_SELECT);
                     battleInfo.displayNewText("* " + activeEnemyBattle.data.introText);
@@ -191,8 +207,7 @@ class BattleSubState extends FlxSubState
         {
             if (FlxG.keys.justPressed.Z || FlxG.keys.justPressed.ENTER)
             {
-                if (battleInfo.isTyping) battleInfo.finishTyping();
-                else
+                if (!battleInfo.isTyping) 
                 {
                     battleInfo.visible = false;
                     endBattle(true);
@@ -208,7 +223,7 @@ class BattleSubState extends FlxSubState
         {
             {
                 setState(VICTORY);
-                battleInfo.displayNewText("* YOU WON!\n* You earned 0 EXP and 0 D$.");
+                battleInfo.displayNewText("* YOU WON!\n* You earned 0 EXP and 0 D$.", false);
             }
         }
     }

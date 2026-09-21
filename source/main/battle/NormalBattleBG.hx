@@ -63,13 +63,9 @@ class NormalBattleBG extends FlxSpriteGroup
                 FlxTween.tween(circus, {alpha: 1}, 4, {ease: flixel.tweens.FlxEase.quadOut});
 
                 rotatingCircus = new CircusBackground();
-                rotatingCircus.ceilingY = -375;
-                rotatingCircus.floorY = -50;
-                rotatingCircus.innerCenterHeight = -135;
-                rotatingCircus.ceilingInnerCenterHeight = -300;
-                rotatingCircus.floorPitchAngle = 25;
-                rotatingCircus.rotationSpeed = 90;
                 add(rotatingCircus);
+
+                if (rotatingCircus.rotationSpeed == 0) FlxTween.tween(rotatingCircus, {rotationSpeed: 80}, 0.5, {ease: flixel.tweens.FlxEase.linear});
 
             case "normal" | _:
                 colorBack = 0xFF090311;

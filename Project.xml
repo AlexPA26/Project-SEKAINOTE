@@ -4,7 +4,7 @@
 
 	<!-- _________________________ Application Settings _________________________ -->
 
-	<app title="SEKAI RUNE" file="SEKAIRUNE" main="Main" version="0.10" company="DarkuDev" package="com.darkudev.iwbtf"/>
+	<app title="SEKAI NOTE" file="SEKAINOTE" main="Main" version="0.10" company="DarkuDev" package="com.darkudev.sekainote"/>
 	<certificate path="release.keystore" alias="release" password="123456" if="android" />
 	<set name="ANDROID_NDK_ROOT" value="C:\Users\darku\AppData\Local\Android\Sdk\ndk\21.4.7075529" force="true" />
 	<set name="no-debug" value="1" />

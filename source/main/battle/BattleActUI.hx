@@ -12,7 +12,8 @@ typedef ActData =
     var name:String;
     var tp_cost:Int;
     var description:String;
-    var check_text:String;
+    var dialogues:Array<String>;
+    var useCount:Int;
 }
 
 class BattleActUI extends FlxSpriteGroup
@@ -36,20 +37,36 @@ class BattleActUI extends FlxSpriteGroup
         super();
         scrollFactor.set(0, 0);
 
-        var fields = Reflect.fields(enemyActsData);
-        for (field in fields)
+        var actsArray:Array<Dynamic> = cast enemyActsData;
+
+        for (act in actsArray)
         {
-            var act:Dynamic = Reflect.field(enemyActsData, field);
+            var textArray:Array<String> = [];
+
+            if (Reflect.hasField(act, "check_text")) 
+            {
+                textArray.push(Reflect.field(act, "check_text"));
+            }
+
+            var idx = 2;
+            while (Reflect.hasField(act, "check_text_" + idx))
+            {
+                textArray.push(Reflect.field(act, "check_text_" + idx));
+                idx++;
+            }
+
+            if (textArray.length == 0) textArray.push("No text provided here!");
+
             acts.push
             ({
-                id: field,
+                id: act.id, // Grabbed directly from the new JSON field!
                 name: act.name,
                 tp_cost: act.tp_cost != null ? act.tp_cost : 0,
                 description: act.description,
-                check_text: act.check_text
+                dialogues: textArray,
+                useCount: 0 
             });
         }
-
         // 2. Generate 2x2 Grid Layout for Act Names
         var startX:Float = 50;
         var startY:Float = 550;

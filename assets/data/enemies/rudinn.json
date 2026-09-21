@@ -1,7 +1,7 @@
 {
     "name": "Rudinn",
     "type": "enemy",
-    "introText": "Rudinn drew near!",
+    "introText": "Un MARIQUEDRO apareció!",
     "stats":
     {
         "health": 150,
@@ -12,27 +12,30 @@
         "initialSparePercentage": 0
     },
     "acts":
+    [
     {
-        "check":
-        {
             "name": "Check",
             "tp_cost": 0,
             "description": "Check the enemy.",
             "check_text": "Name: Rudinn. ATK: 25. DEF: 10.\n* This is a Check test!.",
             "mercy_increase": 0
         },
-        "compliment":
         {
             "name": "Compliment",
             "tp_cost": 0,
             "description": "Compliment\nthe enemy.",
             "check_text": "Empiezas a hablar de Paqui.\n* MARIQUEDRO se emocionó.",
+            "check_text_2": "Continúas hablando de Paqui.\n* MARIQUEDRO se calentó más.",
+            "check_text_3": "Sigues hablando de Paqui.\n* No te hizo mucho caso.",
+            "check_text_4": "Intentas hablar con MARIQUEDRO.\n* Se puso a fumar.",
+            "check_text_5": "Parece que MARIQUEDRO ya no\n* quiere hablar contigo.",
             "attack_increase": 0,
             "attack_decrease": 0,
             "defense_increase": 0,
             "defense_decrease": 0,
             "mercy_increase": 0.25
         }
-    }
+    ]
+
 
 }

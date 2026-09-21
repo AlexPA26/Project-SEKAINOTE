@@ -24,7 +24,7 @@ class CircusBackground extends FlxSprite
     public var rotationAngle:Float = 0;
     public var rotationSpeed:Float = 0;
     
-    public var floorY:Float = 50;
+    public var floorY:Float = -50;
     public var ceilingY:Float = -375;
     
     public var distanceZ:Float = 0;
@@ -33,13 +33,13 @@ class CircusBackground extends FlxSprite
     public var numSides:Int = 8;
     
     public var innerSquareSize:Float = 100;
-    public var innerCenterHeight:Float = -170;
+    public var innerCenterHeight:Float = -135;
     public var ceilingInnerCenterHeight:Float = -400;
     public var meetInMiddle:Bool = false; 
     
     public var numSidesInner:Int = 8;
     
-    public var floorPitchAngle:Float = 15;
+    public var floorPitchAngle:Float = 25;
     public var ceilingPitchAngle:Float = 45;
     public var ceilingInnerOffsetY:Float = 55; 
 
