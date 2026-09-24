@@ -9,29 +9,28 @@ typedef KeyPoint =
 typedef HitEvaluation =
 {
     var isMiss:Bool;
-    var damagePercent:Float; // 0.0 to 1.0
+    var damagePercent:Float;
     var distance:Float;
     var isLate:Bool;
 }
 
 class DamageCurve
 {
-    // Configurable keypoints (distance -> damage fraction)
-    // Early hits: hit_point hasn't reached target yet (distance from target > 0)
-    public static var earlyPoints:Array<KeyPoint> = [
+    public static var earlyPoints:Array<KeyPoint> =
+    [
         { distance: 0.0,   damage: 1.00 },
-        { distance: 10.0,  damage: 1.00 },
-        { distance: 20.0,  damage: 0.90 },
-        { distance: 40.0,  damage: 0.75 },
-        { distance: 60.0,  damage: 0.40 },
-        { distance: 80.0,  damage: 0.30 },
-        { distance: 100.0, damage: 0.20 }
+        { distance: 10.0,  damage: 0.90 },
+        { distance: 20.0,  damage: 0.70 },
+        { distance: 40.0,  damage: 0.55 },
+        { distance: 60.0,  damage: 0.20 },
+        { distance: 80.0,  damage: 0.10 },
+        { distance: 100.0, damage: 0.05 }
     ];
 
     public static var maxEarlyDistance:Float = 100.0;
 
-    // Late hits: hit_point has traveled past the target (distance past target > 0)
-    public static var latePoints:Array<KeyPoint> = [
+    public static var latePoints:Array<KeyPoint> =
+    [
         { distance: 0.0,  damage: 1.00 },
         { distance: 20.0, damage: 0.60 },
         { distance: 40.0, damage: 0.30 },
@@ -40,12 +39,6 @@ class DamageCurve
 
     public static var maxLateDistance:Float = 50.0;
 
-    /**
-     * Evaluates a hit based on signed distance:
-     * signedDistance = hitPointX - targetX (for right-to-left travel)
-     * positive => early (hasn't reached target yet)
-     * negative => late (has passed target)
-     */
     public static function evaluate(signedDistance:Float):HitEvaluation
     {
         var isLate:Bool = signedDistance < 0;

@@ -36,7 +36,7 @@ class AttackSequence extends FlxGroup
             var member = partyAttackers[i];
             var startDelay = i * 0.75; // 0.75s staggered delay for subsequent members
             
-            var track = new AttackTrackUI(member.id, i, startDelay, 80.0);
+            var track = new AttackTrackUI(member.id, i, startDelay, 420.0);
             track.onHit = function(eval:HitEvaluation)
             {
                 handleHitResolution(member, eval);
@@ -52,37 +52,41 @@ class AttackSequence extends FlxGroup
         if (playerBattle != null)
         {
             playerBattle.playAnim("attack", true);
+            FlxG.sound.play(AssetPaths.sword_swing__ogg, 1, false);
         }
 
         // 2. Resolve damage and hit reactions
-        if (!eval.isMiss && targetEnemy != null)
+        new FlxTimer().start(0.5, function(timer:FlxTimer)
         {
-            var baseAttack = member.getEffectiveAttack();
-            var damage = Math.round(baseAttack * eval.damagePercent);
-            if (damage < 1 && eval.damagePercent > 0) damage = 1;
+            if (!eval.isMiss && targetEnemy != null)
+            {
+                var baseAttack = member.getEffectiveAttack();
+                var damage = Math.round(baseAttack * eval.damagePercent);
+                if (damage < 1 && eval.damagePercent > 0) damage = 1;
 
-            targetEnemy.takeDamage(damage);
+                targetEnemy.takeDamage(damage);
+                FlxG.sound.play(AssetPaths.enemy_damage__ogg, 0.85, false);
 
-            // Screen shake scaling with damage percentage
-            var shakeIntensity = 0.004 + (0.012 * eval.damagePercent);
-            var shakeDuration = 0.2;
-            FlxG.camera.shake(shakeIntensity, shakeDuration);
+                var shakeIntensity = 0.004 + (0.012 * eval.damagePercent);
+                var shakeDuration = 0.2;
+                FlxG.camera.shake(shakeIntensity, shakeDuration);
 
-            // Spawn hit particle pop over enemy
-            var enemyCenterX = targetEnemy.x + (targetEnemy.width / 2);
-            var enemyCenterY = targetEnemy.y + (targetEnemy.height / 2);
-            var hitPop = new HitEffect(enemyCenterX, enemyCenterY, eval.damagePercent);
-            add(hitPop);
+                // Spawn hit particle pop over enemy
+                var enemyCenterX = targetEnemy.x + (targetEnemy.width / 2);
+                var enemyCenterY = targetEnemy.y + (targetEnemy.height / 2);
+                var hitPop = new HitEffect(enemyCenterX, enemyCenterY, eval.damagePercent);
+                add(hitPop);
 
-            // Enemy hurt animation and 1-second horizontal tween
-            targetEnemy.playHurt(1.0);
+                // Enemy hurt animation and 1-second horizontal tween
+                targetEnemy.playHurt(1.0);
 
-            trace("Attack landed on " + targetEnemy.enemyId + " for " + damage + " dmg (" + Math.round(eval.damagePercent * 100) + "%)");
-        }
-        else
-        {
-            trace("Attack missed!");
-        }
+                trace("Attacked: " + targetEnemy.enemyId + " for " + damage + " dmg (" + Math.round(eval.damagePercent * 100) + "%)");
+            }
+            else
+            {
+                trace("Attack missed!");
+            }
+        });
 
         resolvedCount++;
 

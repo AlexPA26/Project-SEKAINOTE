@@ -9,7 +9,8 @@ import flixel.util.FlxColor;
 
 class BattleTargetUI extends FlxSpriteGroup
 {
-    static inline var FONT_SIZE:Int = 30;
+    static inline var FONT_SIZE:Int = 34;
+    static inline var UI_FONT_SIZE:Int = 18;
     static final MENU_VOL:Float = 0.75;
     
     public var selectedIndex:Int = 0;
@@ -19,6 +20,9 @@ class BattleTargetUI extends FlxSpriteGroup
     var targetTexts:Array<FlxText> = [];
     var hpBars:Array<FlxBar> = [];
     var mercyBars:Array<FlxBar> = [];
+
+    // var hpLabel:Array<FlxSprite>;
+    // var mercyLabel:Array<FlxSprite>;
     
     public var onSelect:Int->Void;
     public var onChange:Int->Void;
@@ -29,10 +33,14 @@ class BattleTargetUI extends FlxSpriteGroup
         this.enemies = activeEnemies;
         scrollFactor.set(0, 0);
 
-        var startX:Float = 80;
-        var startY:Float = 550;
+        var startX:Float = 120;
+        var startBarX:Float = 380;
+        var startY:Float = 560;
         var ySpacing:Float = 42;
         var soulScale:Float = 1.85;
+
+        var barWidth:Int = 123;
+        var barHeight:Int = 25;
 
         for (i in 0...enemies.length)
         {
@@ -41,39 +49,43 @@ class BattleTargetUI extends FlxSpriteGroup
 
             // 1. Enemy Name Text
             var nameStr = (enemy.data != null && enemy.data.name != null) ? enemy.data.name : "Enemy";
-            var txt = new FlxText(startX, currentY, 0, "* " + nameStr, FONT_SIZE);
+            var txt = new FlxText(startX + 16, currentY, 0, "" + nameStr, FONT_SIZE);
             txt.setFormat(AssetPaths.deltarune__otf, FONT_SIZE, FlxColor.WHITE, LEFT);
             add(txt);
             targetTexts.push(txt);
 
             // 2. GREEN HP Bar with RED Background
-            var hpLabel = new FlxText(startX + 230, currentY + 6, 0, "HP", 14);
-            hpLabel.setFormat(AssetPaths.deltarune__otf, 14, FlxColor.WHITE, LEFT);
-            add(hpLabel);
 
-            var hpBar = new FlxBar(startX + 260, currentY + 10, LEFT_TO_RIGHT, 140, 16, enemy, "currentHp", 0, enemy.maxHp);
-            hpBar.createFilledBar(0xFFFF0000, 0xFF00FF00); // Red background, Green fill
+
+            var hpBar = new FlxBar(startBarX + 260, currentY + 20, LEFT_TO_RIGHT, barWidth, barHeight, enemy, "currentHp", 0, enemy.maxHp);
+            hpBar.createFilledBar(0xFFFF0000, 0xFF00FF00);
             add(hpBar);
             hpBars.push(hpBar);
 
-            // 3. YELLOW Mercy Bar with DARK ORANGE Background (0% default)
-            var mercyLabel = new FlxText(startX + 420, currentY + 6, 0, "%", 14);
-            mercyLabel.setFormat(AssetPaths.deltarune__otf, 14, 0xFFFFCC00, LEFT);
-            add(mercyLabel);
+            var hpLabel = new FlxSprite(startBarX + 265, currentY);
+            hpLabel.loadGraphic(AssetPaths.hp_label__png, false);
+            add(hpLabel);
 
-            var mercyBar = new FlxBar(startX + 445, currentY + 10, LEFT_TO_RIGHT, 140, 16, enemy, "mercy", 0, 100);
-            mercyBar.createFilledBar(0xFF8B4500, 0xFFFFFF00); // Dark orange background, Yellow fill
+            // 3. YELLOW Mercy Bar with DARK ORANGE Background (0% default)
+
+            var mercyBar = new FlxBar(startBarX + 425, currentY + 20, LEFT_TO_RIGHT, barWidth, barHeight, enemy, "mercy", 0, 100);
+            mercyBar.createFilledBar(0xFFFF712F, 0xFFFFFF00);
             add(mercyBar);
             mercyBars.push(mercyBar);
+
+            var mercyLabel = new FlxSprite(startBarX + 435, currentY);
+            mercyLabel.loadGraphic(AssetPaths.mercy_label__png, false);
+            add(mercyLabel);
         }
 
         // Soul Cursor
-        soulCursor = new FlxSprite(0, 0);
+        soulCursor = new FlxSprite(0, 15);
         soulCursor.loadGraphic(AssetPaths.soul__png, true, 20, 16, false);
         soulCursor.animation.add("cursor", [0], 0, false);
         soulCursor.animation.play("cursor");
         soulCursor.scale.set(soulScale, soulScale);
         soulCursor.updateHitbox();
+        soulCursor.x -= 20;
         add(soulCursor);
 
         updateSelection();

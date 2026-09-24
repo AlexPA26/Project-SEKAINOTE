@@ -3,7 +3,7 @@
     {
         "level": 1,
         "health": 85,
-        "attack": 15,
+        "attack": 45,
         "defense": 5,
         "speed": 10
     }

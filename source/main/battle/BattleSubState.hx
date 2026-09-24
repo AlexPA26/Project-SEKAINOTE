@@ -6,12 +6,14 @@ import flixel.FlxSubState;
 import flixel.tweens.FlxTween;
 import flixel.util.FlxColor;
 import flixel.util.FlxTimer;
+import haxe.Json;
 import main.player.*;
 import main.ui.*;
 import main.sound.BattleSoundManager;
 import main.battle.attack.AttackSequence;
 import main.battle.data.PartyMemberData;
 import main.battle.data.StatModifier;
+import openfl.Assets;
 
 class BattleSubState extends FlxSubState
 {
@@ -71,14 +73,27 @@ class BattleSubState extends FlxSubState
         activeEnemyBattle = new EnemyBattle(overworldEnemy.x, overworldEnemy.y, overworldEnemy.enemyID, 1);
         add(activeEnemyBattle);
 
-        partyData = [
-            new PartyMemberData("kris", "Kris", 90, 20, 10)
-        ];
+        partyData = loadPartyData();
 
         add(new IntroBattleEffect());
 
         battleMusic = new BattleSoundManager(battleType, 1, function() { spawnUI(); });
         new FlxTimer().start(0.35, function(_) { spawnUI(); });
+    }
+
+    function loadPartyData():Array<PartyMemberData>
+    {
+        var rawJson:String = Assets.getText("assets/data/player.json");
+        var data:Dynamic = Json.parse(rawJson);
+        var stats:Dynamic = data.stats;
+
+        var health:Int = (stats != null && stats.health != null) ? Std.parseInt(Std.string(stats.health)) : 0;
+        var attack:Int = (stats != null && stats.attack != null) ? Std.parseInt(Std.string(stats.attack)) : 0;
+        var defense:Int = (stats != null && stats.defense != null) ? Std.parseInt(Std.string(stats.defense)) : 0;
+
+        return [
+            new PartyMemberData("kris", "Kris", health, attack, defense)
+        ];
     }
 
     function spawnUI():Void
@@ -444,9 +459,9 @@ class BattleSubState extends FlxSubState
         if (battleInfo != null)
         {
             battleInfo.visible = true;
-            battleInfo.displayNewText("* Enemy Turn!\n* (Enemy attack phase would happen here)", false);
+            battleInfo.displayNewText("* Enemy Turn!\n* Dani Mujeriego", false);
         }
-        trace("Enemy turn started (dummy phase)");
+        trace("Enemy turn started!");
     }
 
     function startNewPlayerTurn():Void

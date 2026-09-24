@@ -15,7 +15,7 @@ class AttackTrackUI extends FlxSpriteGroup
     public var isFinished:Bool = false;
     public var hasStarted:Bool = false;
     
-    var speed:Float = 80.0; // 80 pixels per second to the left
+    var speed:Float = 240.0;
     var startDelay:Float = 0.0;
     var delayTimer:Float = 0.0;
 
@@ -29,11 +29,13 @@ class AttackTrackUI extends FlxSpriteGroup
     var targetX:Float = 135;
     public var onHit:HitEvaluation->Void;
 
-    public function new(characterId:String, trackIndex:Int, startDelay:Float = 0.0, speed:Float = 80.0)
+    public function new(characterId:String, trackIndex:Int, startDelay:Float = 0.0, speed:Float = 320.0)
     {
-        // Position each track neatly inside the battle box area
         var baseY:Float = (FlxG.height - 172) + (trackIndex * 46);
         super(0, baseY);
+
+        var charOffsetX = 15;
+        var charOffsetY = 10;
         
         this.characterId = characterId;
         this.startDelay = startDelay;
@@ -42,25 +44,16 @@ class AttackTrackUI extends FlxSpriteGroup
 
         var charColor:FlxColor = getCharacterColor(characterId);
 
-        // 1. Thin divider line above track
-        dividerLine = new FlxSprite(0, 0);
-        dividerLine.makeGraphic(FlxG.width, 2, 0xFF0033CC);
-        dividerLine.scrollFactor.set(0, 0);
-        add(dividerLine);
-
-        // 2. Character Icon on far left
-        charIcon = new FlxSprite(14, 6);
+        charIcon = new FlxSprite(charOffsetX, charOffsetY);
         setupCharacterIcon(characterId);
         charIcon.scrollFactor.set(0, 0);
         add(charIcon);
 
-        // 3. "PRESS" Hint next to character icon
         hintSprite = new FlxSprite(65, 12);
         hintSprite.loadGraphic(AssetPaths.hit_hint__png);
         hintSprite.scrollFactor.set(0, 0);
         add(hintSprite);
 
-        // 4. Target & Trail Box
         targetX = 135;
         
         trailSprite = new FlxSprite(targetX, 4);
@@ -75,7 +68,11 @@ class AttackTrackUI extends FlxSpriteGroup
         targetSprite.scrollFactor.set(0, 0);
         add(targetSprite);
 
-        // 5. Hit Point starting at (FlxG.width / 2) + 100
+        dividerLine = new FlxSprite(0, 60);
+        dividerLine.makeGraphic(450, 4, 0xFF0033CC);
+        dividerLine.scrollFactor.set(0, 0);
+        add(dividerLine);
+
         var spawnX:Float = (FlxG.width / 2) + 100;
         pointSprite = new FlxSprite(spawnX, 4);
         pointSprite.loadGraphic(AssetPaths.hit_point__png);
