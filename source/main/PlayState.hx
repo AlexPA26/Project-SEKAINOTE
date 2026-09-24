@@ -78,10 +78,10 @@ class PlayState extends FlxState
 
 			switch (facing)
 			{
-				case UP: var rudinn = new EnemyOverworld(player.x, player.y - 150, "rudinn"); enemies.add(rudinn);
-				case DOWN: var rudinn = new EnemyOverworld(player.x, player.y + 150, "rudinn"); enemies.add(rudinn);
-				case LEFT: var rudinn = new EnemyOverworld(player.x - 150, player.y, "rudinn"); enemies.add(rudinn);
-				case RIGHT: var rudinn = new EnemyOverworld(player.x + 150, player.y, "rudinn"); enemies.add(rudinn);
+				case UP: var rudinn = new EnemyOverworld(player.x, player.y - 150, "rudinn_dummy"); enemies.add(rudinn);
+				case DOWN: var rudinn = new EnemyOverworld(player.x, player.y + 150, "rudinn_dummy"); enemies.add(rudinn);
+				case LEFT: var rudinn = new EnemyOverworld(player.x - 150, player.y, "rudinn_dummy"); enemies.add(rudinn);
+				case RIGHT: var rudinn = new EnemyOverworld(player.x + 150, player.y, "rudinn_dummy"); enemies.add(rudinn);
 				default:
 
 			}

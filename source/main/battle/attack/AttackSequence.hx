@@ -1,0 +1,123 @@
+package main.battle.attack;
+
+import flixel.FlxG;
+import flixel.group.FlxGroup;
+import flixel.util.FlxTimer;
+import main.battle.EnemyBattle;
+import main.battle.attack.DamageCurve.HitEvaluation;
+import main.battle.data.PartyMemberData;
+import main.battle.effects.HitEffect;
+import main.player.PlayerBattle;
+
+class AttackSequence extends FlxGroup
+{
+    var partyAttackers:Array<PartyMemberData>;
+    var targetEnemy:EnemyBattle;
+    var playerBattle:PlayerBattle;
+    var onCompleteCallback:Void->Void;
+
+    var tracks:Array<AttackTrackUI> = [];
+    var resolvedCount:Int = 0;
+    var isSequenceEnded:Bool = false;
+
+    public function new(attackers:Array<PartyMemberData>, enemy:EnemyBattle, player:PlayerBattle, onComplete:Void->Void)
+    {
+        super();
+        this.partyAttackers = attackers;
+        this.targetEnemy = enemy;
+        this.playerBattle = player;
+        this.onCompleteCallback = onComplete;
+
+        trace("AttackSequence created with " + partyAttackers.length + " attackers");
+
+        // Build attack tracks for each attacking party member
+        for (i in 0...partyAttackers.length)
+        {
+            var member = partyAttackers[i];
+            var startDelay = i * 0.75; // 0.75s staggered delay for subsequent members
+            
+            var track = new AttackTrackUI(member.id, i, startDelay, 80.0);
+            track.onHit = function(eval:HitEvaluation)
+            {
+                handleHitResolution(member, eval);
+            };
+            add(track);
+            tracks.push(track);
+        }
+    }
+
+    function handleHitResolution(member:PartyMemberData, eval:HitEvaluation):Void
+    {
+        // 1. Play attacker "attack" animation
+        if (playerBattle != null)
+        {
+            playerBattle.playAnim("attack", true);
+        }
+
+        // 2. Resolve damage and hit reactions
+        if (!eval.isMiss && targetEnemy != null)
+        {
+            var baseAttack = member.getEffectiveAttack();
+            var damage = Math.round(baseAttack * eval.damagePercent);
+            if (damage < 1 && eval.damagePercent > 0) damage = 1;
+
+            targetEnemy.takeDamage(damage);
+
+            // Screen shake scaling with damage percentage
+            var shakeIntensity = 0.004 + (0.012 * eval.damagePercent);
+            var shakeDuration = 0.2;
+            FlxG.camera.shake(shakeIntensity, shakeDuration);
+
+            // Spawn hit particle pop over enemy
+            var enemyCenterX = targetEnemy.x + (targetEnemy.width / 2);
+            var enemyCenterY = targetEnemy.y + (targetEnemy.height / 2);
+            var hitPop = new HitEffect(enemyCenterX, enemyCenterY, eval.damagePercent);
+            add(hitPop);
+
+            // Enemy hurt animation and 1-second horizontal tween
+            targetEnemy.playHurt(1.0);
+
+            trace("Attack landed on " + targetEnemy.enemyId + " for " + damage + " dmg (" + Math.round(eval.damagePercent * 100) + "%)");
+        }
+        else
+        {
+            trace("Attack missed!");
+        }
+
+        resolvedCount++;
+
+        // When all attackers have struck, wait for animations then finish sequence
+        if (resolvedCount >= partyAttackers.length)
+        {
+            new FlxTimer().start(1.1, function(_)
+            {
+                finishSequence();
+            });
+        }
+    }
+
+    function finishSequence():Void
+    {
+        if (isSequenceEnded) return;
+        isSequenceEnded = true;
+
+        if (playerBattle != null)
+        {
+            playerBattle.playAnim("idleBattle");
+        }
+
+        for (track in tracks)
+        {
+            track.endTrack(0.25);
+        }
+
+        new FlxTimer().start(0.3, function(_)
+        {
+            destroy();
+            if (onCompleteCallback != null)
+            {
+                onCompleteCallback();
+            }
+        });
+    }
+}

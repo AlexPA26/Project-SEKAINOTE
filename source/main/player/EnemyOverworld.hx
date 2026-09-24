@@ -13,8 +13,8 @@ class EnemyOverworld extends FlxSprite
         super(x, y);
         this.enemyID = id;
 
-        var texPath = "assets/images/battle/enemies/" + id + "_dummy.png";
-        var xmlPath = "assets/images/battle/enemies/" + id + "_dummy.xml";
+        var texPath = "assets/images/battle/enemies/regular/" + id + ".png";
+        var xmlPath = "assets/images/battle/enemies/xml/" + id + ".xml";
         
         frames = FlxAtlasFrames.fromSparrow(texPath, xmlPath);
         animation.addByPrefix("idle", id + "_overworld_", 5, true);

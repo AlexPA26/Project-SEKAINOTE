@@ -11,13 +11,33 @@
         "sparePercentage": 0.2,
         "initialSparePercentage": 0
     },
+    "attacks":
+    [
+        {
+            "name": "Jewel attack slow",
+            "condition":
+            {
+                
+            },
+            "introAttackText": "This is a dialogue text!",
+            "attackPath": "assets/data/attacks/enemies/rudinn/RudinnAtk01.hx",
+            "tpIncrease": 1
+        },
+
+        {
+            "name": "Jewel slow",
+            "introAttackText": "This is a dialogue text!",
+            "attackPath": "assets/data/attacks/enemies/rudinn/RudinnAtk01.hx",
+            "tpIncrease": 1
+        }
+    ],
     "acts":
     [
-    {
+        {
             "name": "Check",
             "tp_cost": 0,
             "description": "Check the enemy.",
-            "check_text": "Name: Rudinn. ATK: 25. DEF: 10.\n* This is a Check test!.",
+            "check_text": "MARIQUEDRO: ATK: 25. DEF: 10.\n* Es medio putero pero no tanto.",
             "mercy_increase": 0
         },
         {
@@ -27,7 +47,7 @@
             "check_text": "Empiezas a hablar de Paqui.\n* MARIQUEDRO se emocionó.",
             "check_text_2": "Continúas hablando de Paqui.\n* MARIQUEDRO se calentó más.",
             "check_text_3": "Sigues hablando de Paqui.\n* No te hizo mucho caso.",
-            "check_text_4": "Intentas hablar con MARIQUEDRO.\n* Se puso a fumar.",
+            "check_text_4": "Intentas hablar con MARIQUEDRO.\n* Se puso a fumar el váper.",
             "check_text_5": "Parece que MARIQUEDRO ya no\n* quiere hablar contigo.",
             "attack_increase": 0,
             "attack_decrease": 0,

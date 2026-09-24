@@ -19,6 +19,7 @@ class PlayerBattle extends FlxSprite
     var playerScale:Float = 3;
     var introTimer:Float = 0.35;
     var animOffsets:Map<String, Array<Float>> = new Map();
+    public var onAttackFinish:Void->Void;
     var teamOffsetY:Int = (-200);
 
     static inline var IDLE_OFFSET_X:Float = -75;
@@ -60,6 +61,7 @@ class PlayerBattle extends FlxSprite
         addOffset("introBattle", 0, 0);
         addOffset("idleBattle", -75, -71);
         addOffset("attackReady", -75, -56);
+        addOffset("attack", -75, -56);
         addOffset("actReady", -55, -56);
         addOffset("startAct", -55, -56);
         addOffset("endAct", -55, -56);
@@ -70,9 +72,15 @@ class PlayerBattle extends FlxSprite
 
         animation.onFinish.add(function(name:String)
         {
-            if (name == "introBattle")
+            if (name == "introBattle" || name == "attack")
             {
                 playAnim("idleBattle");
+                if (name == "attack" && onAttackFinish != null)
+                {
+                    var cb = onAttackFinish;
+                    onAttackFinish = null;
+                    cb();
+                }
             }
         });
 

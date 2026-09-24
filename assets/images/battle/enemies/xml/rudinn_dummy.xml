@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TextureAtlas imagePath="rudinn_dummy.png" width="362" height="47">
+    <SubTexture name="rudinn_dummy_overworld_0" x="0" y="0" width="35" height="40"/>
+    <SubTexture name="rudinn_dummy_overworld_1" x="35" y="0" width="35" height="40"/>
+    <SubTexture name="rudinn_dummy_hurt_0" x="70" y="0" width="47" height="47"/>
+    <SubTexture name="rudinn_dummy_idle_0" x="117" y="0" width="35" height="40"/>
+    <SubTexture name="rudinn_dummy_idle_1" x="152" y="0" width="35" height="40"/>
+    <SubTexture name="rudinn_dummy_idle_2" x="187" y="0" width="35" height="40"/>
+    <SubTexture name="rudinn_dummy_idle_3" x="222" y="0" width="35" height="40"/>
+    <SubTexture name="rudinn_dummy_spared_0" x="257" y="0" width="35" height="40"/>
+    <SubTexture name="rudinn_dummy_spared_1" x="292" y="0" width="35" height="40"/>
+    <SubTexture name="rudinn_dummy_spared_2" x="327" y="0" width="35" height="40"/>
+</TextureAtlas>

@@ -17,5 +17,8 @@ enum BattleState
     ENEMY_TALK; // Enemy text before attacking, displays the TARGET
     ENEMY_ATTACK; // Enemy attacking phase
     PLAYER_DOWN; // Turn skipped for this member of the party
+    ATTACK_SEQUENCE; // Player timing hit-bar minigame
+    ATTACK_RESOLVING; // Characters swinging, enemies taking damage
+    ENEMY_PHASE; // Enemy turn / dummy enemy event
     VICTORY;
 }
