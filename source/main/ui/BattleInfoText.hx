@@ -56,7 +56,7 @@ class BattleInfoText extends FlxText
                 charIndex++;
                 text = fullText.substr(0, charIndex);
                 
-                FlxG.sound.play(AssetPaths.dialogue_normal__ogg, 1, false);
+                FlxG.sound.play(AssetPaths.dialogue_normal__ogg, 0.75, false);
             }
             else
             {

@@ -1,5 +1,6 @@
 package main.battle;
 
+import flixel.util.FlxTimer;
 import main.battle.EnemyStats.EnemyData;
 import main.battle.data.StatModifier;
 import flixel.FlxG;
@@ -14,6 +15,7 @@ class EnemyBattle extends FlxSprite
 {
     public var data:EnemyData;
     public var enemyId:String;
+    public var battleState:BattleState = BattleState.MENU_SELECT;
     
     // Authoritative runtime stats
     public var currentHp:Int;
@@ -41,7 +43,7 @@ class EnemyBattle extends FlxSprite
         data = Json.parse(rawJson);
 
         // Initialize authoritative stats from JSON data
-        maxHp = (data.stats != null && data.stats.health != null) ? data.stats.health : 100;
+        maxHp = data.stats.health > 0 ? data.stats.health : 100;
         currentHp = maxHp;
         mercy = 0.0;
 
@@ -67,7 +69,20 @@ class EnemyBattle extends FlxSprite
     public function takeDamage(amount:Int):Void
     {
         currentHp -= amount;
-        if (currentHp < 0) currentHp = 0;
+        if (currentHp <= 0)
+        {
+            currentHp = 0;
+
+            new FlxTimer().start(0.35, function(timer:FlxTimer)
+            {
+                velocity.x = 1400;
+                animation.play("hurt", true);
+                flipX = true;
+                FlxG.sound.play(AssetPaths.enemy_flee__ogg, 0.85, false);
+                
+                trace("Enemy " + enemyId + " defeated!");
+            });
+        }
     }
 
     public function playHurt(duration:Float = 1.0, ?onComplete:Void->Void):Void

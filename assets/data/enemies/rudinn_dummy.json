@@ -8,6 +8,7 @@
         "attack": 25,
         "defense": 10,
         "speed": 20,
+        "experience": 8,
         "sparePercentage": 0.2,
         "initialSparePercentage": 0
     },

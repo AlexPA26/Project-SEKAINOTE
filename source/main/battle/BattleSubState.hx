@@ -1,5 +1,6 @@
 package main.battle;
 
+import flixel.FlxSprite;
 import flixel.tweens.FlxEase;
 import flixel.FlxG;
 import flixel.FlxSubState;
@@ -9,6 +10,7 @@ import flixel.util.FlxTimer;
 import haxe.Json;
 import main.player.*;
 import main.ui.*;
+import main.battle.enemy.*;
 import main.sound.BattleSoundManager;
 import main.battle.attack.AttackSequence;
 import main.battle.data.PartyMemberData;
@@ -44,6 +46,7 @@ class BattleSubState extends FlxSubState
     var activeParty:Array<String> = ["kris"];
     public var partyData:Array<PartyMemberData> = [];
     var currentAttackSequence:AttackSequence;
+    var currentEnemyAttack:EnemyAttack;
 
     var actUI:BattleActUI;
     var targetUI:BattleTargetUI;
@@ -128,7 +131,7 @@ class BattleSubState extends FlxSubState
         changeTurn(1);
 
         var parsedIntroText = "* " + activeEnemyBattle.data.introText;
-        battleInfo = new BattleInfoText(50, 550, parsedIntroText, function() {});
+        battleInfo = new BattleInfoText(50, 555, parsedIntroText, function() {});
         add(battleInfo);
 
         tensionBar = new TensionBar(null);
@@ -445,8 +448,25 @@ class BattleSubState extends FlxSubState
                 remove(currentAttackSequence, true);
                 currentAttackSequence = null;
             }
-            startEnemyPhase();
+            
+            // Branch the combat flow based on the enemy's survival
+            if (activeEnemyBattle.isDefeated())
+            {
+                setState(VICTORY);
+                
+                if (battleInfo != null)
+                {
+                    battleInfo.visible = true;
+                    battleInfo.displayNewText("* YOU WON!\n* You earned 0 EXP and 50 D$.", false);
+                }
+            }
+            else
+            {
+                // Enemy is still alive, proceed to their turn
+                startEnemyPhase();
+            }
         });
+        
         add(currentAttackSequence);
         // Force to the very top of the render list so battleBox.box never draws over it
         members.remove(currentAttackSequence);
@@ -456,12 +476,38 @@ class BattleSubState extends FlxSubState
     function startEnemyPhase():Void
     {
         setState(ENEMY_PHASE);
-        if (battleInfo != null)
+        
+        if (battleInfo != null) battleInfo.visible = false;
+
+        var validTargets:Array<PartyMemberData> = [];
+        for (member in partyData)
         {
-            battleInfo.visible = true;
-            battleInfo.displayNewText("* Enemy Turn!\n* Dani Mujeriego", false);
+            if (!member.isDowned()) validTargets.push(member);
         }
-        trace("Enemy turn started!");
+
+        var targetIndex = FlxG.random.int(0, validTargets.length - 1);
+        var targetedMember = validTargets[targetIndex];
+        trace("Enemy targets: " + targetedMember.name);
+
+        var targetIcon = new FlxSprite(playerBattle.x + 40, playerBattle.y + 40);
+        targetIcon.loadGraphic(AssetPaths.target_icon__png, true, 34, 34);
+        targetIcon.animation.add("active", [0, 1], 2, true);
+        targetIcon.animation.play("active");
+        targetIcon.scale.set(2, 2);
+        add(targetIcon);
+
+        new FlxTimer().start(2.0, function(_) 
+        {
+            targetIcon.destroy();
+
+            currentEnemyAttack = new EnemyAttack(targetedMember, function() 
+            {
+                currentEnemyAttack = null;
+                startNewPlayerTurn();
+            });
+            
+            add(currentEnemyAttack);
+        });
     }
 
     function startNewPlayerTurn():Void

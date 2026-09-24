@@ -1,64 +1,47 @@
 package main.battle.effects;
 
+import flixel.graphics.frames.FlxAtlasFrames;
 import flixel.FlxG;
 import flixel.FlxSprite;
-import flixel.group.FlxSpriteGroup;
+import flixel.group.FlxGroup;
+import flixel.effects.particles.FlxEmitter;
 import flixel.tweens.FlxTween;
-import flixel.tweens.FlxEase;
 import flixel.util.FlxColor;
+import flixel.util.FlxTimer;
 
-class HitEffect extends FlxSpriteGroup
+class HitEffect extends FlxGroup
 {
     public function new(centerX:Float, centerY:Float, damagePercent:Float = 1.0)
     {
         super();
 
-        // 1. Central flash ring
-        var flash = new FlxSprite(centerX - 40, centerY - 40);
-        flash.makeGraphic(80, 80, FlxColor.TRANSPARENT, true);
-        
-        // Draw cross / slash / spark in white/cyan
-        var slashColor = damagePercent >= 0.8 ? FlxColor.WHITE : FlxColor.CYAN;
-        var slash = new FlxSprite(centerX - 50, centerY - 6);
-        slash.makeGraphic(100, 12, slashColor, true);
-        slash.angle = 45;
-        add(slash);
+        // TODO: SPRITES HIT FOLDER DELTARUNE
 
-        FlxTween.tween(slash.scale, { x: 1.5, y: 0.1 }, 0.25, {
-            ease: FlxEase.cubeOut,
-            onComplete: function(_) {
-                slash.destroy();
-            }
-        });
+        var flash = new FlxSprite(0, 0);
+        flash.makeGraphic(1, 1, FlxColor.WHITE);
+        flash.scale.set(FlxG.width, FlxG.height);
+        flash.updateHitbox();
+        flash.scrollFactor.set(0, 0);
+        flash.alpha = 0.15;
+        add(flash);
 
-        // 2. Burst particles
-        var particleCount = Math.round(6 + (damagePercent * 8));
-        for (i in 0...particleCount)
+        FlxTween.tween(flash, {alpha: 0}, 0.25,
         {
-            var p = new FlxSprite(centerX, centerY);
-            var size = FlxG.random.int(4, 8);
-            p.makeGraphic(size, size, (i % 2 == 0) ? FlxColor.WHITE : FlxColor.CYAN);
-            add(p);
-
-            var angle = (i / particleCount) * (Math.PI * 2) + FlxG.random.float(-0.2, 0.2);
-            var dist = FlxG.random.float(40, 90) * (0.6 + damagePercent * 0.4);
-            var targetX = centerX + Math.cos(angle) * dist;
-            var targetY = centerY + Math.sin(angle) * dist;
-
-            FlxTween.tween(p, { x: targetX, y: targetY, alpha: 0 }, 0.35 + FlxG.random.float(0, 0.15), {
-                ease: FlxEase.quadOut,
-                onComplete: function(_) {
-                    p.destroy();
-                }
-            });
-        }
-
-        // Clean up group after particles finish
-        FlxTween.num(0, 1, 0.55, {
             onComplete: function(_) {
-                destroy();
+                flash.destroy();
             }
         });
+
+        var krisEffect = new FlxSprite(centerX, centerY);
+        var scaleEffect:Float = 4;
+        var frameEffect:Int = 8;
+
+        krisEffect.frames = FlxAtlasFrames.fromSparrow(AssetPaths.kris_attack_effect__png, AssetPaths.kris_attack_effect__xml);
+        krisEffect.animation.addByPrefix("slash", "kris_attack_effect_", frameEffect, false);
+        krisEffect.animation.play("slash");
+        krisEffect.scale.set(scaleEffect, scaleEffect);
+        add(krisEffect);
+
+
     }
 }
-

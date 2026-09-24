@@ -1,5 +1,7 @@
 package main.battle.attack;
 
+import main.battle.effects.DamageText;
+import flixel.util.FlxColor;
 import flixel.FlxG;
 import flixel.group.FlxGroup;
 import flixel.util.FlxTimer;
@@ -55,9 +57,19 @@ class AttackSequence extends FlxGroup
             FlxG.sound.play(AssetPaths.sword_swing__ogg, 1, false);
         }
 
+        var charDmgColor:FlxColor = switch (member.id)
+        {
+            case "susie": 0xFFFF33CC;
+            case "ralsei": 0xFF00FF44;
+            default: 0xFF00E5FF;
+        };
+
         // 2. Resolve damage and hit reactions
         new FlxTimer().start(0.5, function(timer:FlxTimer)
         {
+            var textStartY = targetEnemy.y - 50;
+            var enemyCenterX = targetEnemy.x + (targetEnemy.width / 2);
+
             if (!eval.isMiss && targetEnemy != null)
             {
                 var baseAttack = member.getEffectiveAttack();
@@ -80,10 +92,15 @@ class AttackSequence extends FlxGroup
                 // Enemy hurt animation and 1-second horizontal tween
                 targetEnemy.playHurt(1.0);
 
+                var dmgText = new DamageText(enemyCenterX, textStartY, Std.string(damage), charDmgColor);
+                add(dmgText);
+
                 trace("Attacked: " + targetEnemy.enemyId + " for " + damage + " dmg (" + Math.round(eval.damagePercent * 100) + "%)");
             }
             else
             {
+                var missText = new DamageText(enemyCenterX, textStartY, "MISS", 0xFFFFFFFF);
+                add(missText);
                 trace("Attack missed!");
             }
         });

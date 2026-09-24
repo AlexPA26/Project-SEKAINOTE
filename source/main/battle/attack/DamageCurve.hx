@@ -19,22 +19,24 @@ class DamageCurve
     public static var earlyPoints:Array<KeyPoint> =
     [
         { distance: 0.0,   damage: 1.00 },
-        { distance: 10.0,  damage: 0.90 },
+        { distance: 9.0,   damage: 1.00 },
+        { distance: 10.0,  damage: 0.95 },
         { distance: 20.0,  damage: 0.70 },
-        { distance: 40.0,  damage: 0.55 },
-        { distance: 60.0,  damage: 0.20 },
-        { distance: 80.0,  damage: 0.10 },
-        { distance: 100.0, damage: 0.05 }
+        { distance: 30.0,  damage: 0.55 },
+        { distance: 40.0,  damage: 0.20 },
+        { distance: 50.0,  damage: 0.10 },
+        { distance: 60.0, damage: 0.05 }
     ];
 
-    public static var maxEarlyDistance:Float = 100.0;
+    public static var maxEarlyDistance:Float = 60.0;
 
     public static var latePoints:Array<KeyPoint> =
     [
         { distance: 0.0,  damage: 1.00 },
+        { distance: 9.0,  damage: 0.90 },
         { distance: 20.0, damage: 0.60 },
-        { distance: 40.0, damage: 0.30 },
-        { distance: 50.0, damage: 0.00 }
+        { distance: 30.0, damage: 0.30 },
+        { distance: 40.0, damage: 0.00 }
     ];
 
     public static var maxLateDistance:Float = 50.0;
@@ -64,9 +66,6 @@ class DamageCurve
         }
     }
 
-    /**
-     * Smooth piecewise linear interpolation between configured keypoints
-     */
     static function interpolate(dist:Float, points:Array<KeyPoint>):Float
     {
         if (points.length == 0) return 0.0;

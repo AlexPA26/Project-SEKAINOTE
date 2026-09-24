@@ -8,6 +8,7 @@ import flixel.util.FlxColor;
 import flixel.tweens.FlxTween;
 import flixel.tweens.FlxEase;
 import main.battle.attack.DamageCurve.HitEvaluation;
+import flixel.addons.effects.FlxTrail;
 
 class AttackTrackUI extends FlxSpriteGroup
 {
@@ -24,6 +25,7 @@ class AttackTrackUI extends FlxSpriteGroup
     var trailSprite:FlxSprite;
     var targetSprite:FlxSprite;
     var pointSprite:FlxSprite;
+    var pointTrail:FlxTrail;
     var dividerLine:FlxSprite;
 
     var targetX:Float = 135;
@@ -44,12 +46,12 @@ class AttackTrackUI extends FlxSpriteGroup
 
         var charColor:FlxColor = getCharacterColor(characterId);
 
-        charIcon = new FlxSprite(charOffsetX, charOffsetY);
+        charIcon = new FlxSprite(charOffsetX, charOffsetY + 5);
         setupCharacterIcon(characterId);
         charIcon.scrollFactor.set(0, 0);
         add(charIcon);
 
-        hintSprite = new FlxSprite(65, 12);
+        hintSprite = new FlxSprite(80, 12);
         hintSprite.loadGraphic(AssetPaths.hit_hint__png);
         hintSprite.scrollFactor.set(0, 0);
         add(hintSprite);
@@ -78,6 +80,12 @@ class AttackTrackUI extends FlxSpriteGroup
         pointSprite.loadGraphic(AssetPaths.hit_point__png);
         pointSprite.visible = (startDelay <= 0);
         pointSprite.scrollFactor.set(0, 0);
+
+        pointTrail = new FlxTrail(pointSprite, null, 12, 3, 0.2, 0.03);
+        pointTrail.visible = (startDelay <= 0);
+        pointTrail.scrollFactor.set(0, 0);
+
+        add(pointTrail); 
         add(pointSprite);
 
         if (startDelay <= 0)
@@ -103,7 +111,7 @@ class AttackTrackUI extends FlxSpriteGroup
         {
             case "susie": 0xFFFF33CC;
             case "ralsei": 0xFF00FF44;
-            default: 0xFF00E5FF; // Kris Cyan
+            default: 0xFF00E5FF;
         };
     }
 
@@ -121,6 +129,7 @@ class AttackTrackUI extends FlxSpriteGroup
             {
                 hasStarted = true;
                 pointSprite.visible = true;
+                if (pointTrail != null) pointTrail.visible = true;
             }
             else
             {
@@ -128,15 +137,14 @@ class AttackTrackUI extends FlxSpriteGroup
             }
         }
 
-        // Move hit point leftward at speed
         pointSprite.x -= speed * elapsed;
 
         var signedDist:Float = pointSprite.x - targetX;
 
-        // Auto-miss if point traveled more than 50px past the target
         if (signedDist < -50.0)
         {
-            finishAttack({
+            finishAttack
+            ({
                 isMiss: true,
                 damagePercent: 0.0,
                 distance: Math.abs(signedDist),
@@ -145,7 +153,6 @@ class AttackTrackUI extends FlxSpriteGroup
             return;
         }
 
-        // Check for player input (Z or ENTER)
         if (FlxG.keys.justPressed.Z || FlxG.keys.justPressed.ENTER)
         {
             var evaluation = DamageCurve.evaluate(signedDist);
@@ -158,7 +165,11 @@ class AttackTrackUI extends FlxSpriteGroup
         if (isFinished) return;
         isFinished = true;
 
-        // Visual flash / fade on hit
+        if (pointTrail != null)
+        {
+            pointTrail.kill();
+        }
+
         if (!evaluation.isMiss)
         {
             FlxTween.color(targetSprite, 0.2, FlxColor.WHITE, getCharacterColor(characterId));
@@ -184,5 +195,15 @@ class AttackTrackUI extends FlxSpriteGroup
                 if (onComplete != null) onComplete();
             }
         });
+    }
+
+    override public function destroy():Void
+    {
+        if (pointTrail != null)
+        {
+            pointTrail.destroy();
+            pointTrail = null;
+        }
+        super.destroy();
     }
 }

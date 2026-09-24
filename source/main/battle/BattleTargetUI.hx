@@ -49,7 +49,7 @@ class BattleTargetUI extends FlxSpriteGroup
 
             // 1. Enemy Name Text
             var nameStr = (enemy.data != null && enemy.data.name != null) ? enemy.data.name : "Enemy";
-            var txt = new FlxText(startX + 16, currentY, 0, "" + nameStr, FONT_SIZE);
+            var txt = new FlxText(startX + 16, currentY - 5, 0, "" + nameStr, FONT_SIZE);
             txt.setFormat(AssetPaths.deltarune__otf, FONT_SIZE, FlxColor.WHITE, LEFT);
             add(txt);
             targetTexts.push(txt);
@@ -79,7 +79,7 @@ class BattleTargetUI extends FlxSpriteGroup
         }
 
         // Soul Cursor
-        soulCursor = new FlxSprite(0, 15);
+        soulCursor = new FlxSprite(9, 15);
         soulCursor.loadGraphic(AssetPaths.soul__png, true, 20, 16, false);
         soulCursor.animation.add("cursor", [0], 0, false);
         soulCursor.animation.play("cursor");
@@ -102,8 +102,8 @@ class BattleTargetUI extends FlxSpriteGroup
         var targetText = targetTexts[selectedIndex];
         if (targetText != null)
         {
-            soulCursor.x = targetText.x - 36;
-            soulCursor.y = targetText.y + 12;
+            soulCursor.x = targetText.x - 45;
+            soulCursor.y = targetText.y + 20;
         }
     }
 
