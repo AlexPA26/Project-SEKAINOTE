@@ -71,7 +71,7 @@ class AttackTrackUI extends FlxSpriteGroup
         add(targetSprite);
 
         dividerLine = new FlxSprite(0, 60);
-        dividerLine.makeGraphic(450, 4, 0xFF0033CC);
+        dividerLine.makeGraphic(450, 3, 0xFF0033CC);
         dividerLine.scrollFactor.set(0, 0);
         add(dividerLine);
 
@@ -172,12 +172,27 @@ class AttackTrackUI extends FlxSpriteGroup
 
         if (!evaluation.isMiss)
         {
-            FlxTween.color(targetSprite, 0.2, FlxColor.WHITE, getCharacterColor(characterId));
-            FlxTween.tween(pointSprite, { alpha: 0 }, 0.25);
+
+            pointSprite.centerOrigin();
+
+            FlxTween.tween(pointSprite, { alpha: 0, "scale.x": 2.5, "scale.y": 2.5 }, 0.25,
+            {
+                ease: FlxEase.quadOut,
+                onComplete: function(_)
+                {
+                    pointSprite.kill();
+                }
+            });
         }
         else
         {
-            FlxTween.tween(pointSprite, { alpha: 0 }, 0.15);
+            FlxTween.tween(pointSprite, { alpha: 0 }, 0.15, 
+            {
+                onComplete: function(_)
+                {
+                    pointSprite.kill();
+                }
+            });
         }
 
         if (onHit != null)

@@ -6,7 +6,9 @@ typedef EnemyStats =
     var attack:Int;
     var defense:Int;
     var speed:Int;
-    var sparePercentage:Float;
+    @:optional var experience:Int;
+    @:optional var sparePercentage:Float;
+    @:optional var initialSparePercentage:Float;
 }
 
 typedef EnemyActs =
@@ -28,6 +30,9 @@ typedef EnemyData =
     var type:String;
     var introText:String;
     var stats:EnemyStats;
-    var check_text:EnemyCheck;
-    var acts:EnemyActs;
+    @:optional var check_text:EnemyCheck;
+    @:optional var acts:Dynamic;
+    @:optional var attacks:Array<Dynamic>;
+    @:optional var dialogues:Array<Dynamic>;
+    @:optional var turnTexts:Array<String>;
 }

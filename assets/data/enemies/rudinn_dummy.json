@@ -20,15 +20,11 @@
             {
                 
             },
-            "introAttackText": "This is a dialogue text!",
-            "attackPath": "assets/data/attacks/enemies/rudinn/RudinnAtk01.hx",
             "tpIncrease": 1
         },
 
         {
             "name": "Jewel slow",
-            "introAttackText": "This is a dialogue text!",
-            "attackPath": "assets/data/attacks/enemies/rudinn/RudinnAtk01.hx",
             "tpIncrease": 1
         }
     ],
@@ -55,6 +51,14 @@
             "defense_increase": 0,
             "defense_decrease": 0,
             "mercy_increase": 0.25
+        }
+    ],
+    "dialogues":
+    [
+        {
+            "animId": 1,
+            "priority": 1,
+            "healthCondition": 1
         }
     ]
 

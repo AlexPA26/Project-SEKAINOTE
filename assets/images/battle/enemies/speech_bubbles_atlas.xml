@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with TexturePacker https://www.codeandweb.com/texturepacker -->
+<!-- $TexturePacker:SmartUpdate:ac8d389005513b54c500feec4a2e432d:6c0b2e9585b2a22b29d1bf009de019ef:a729c77ded705c629340443dc7bdf605$ -->
+<TextureAtlas imagePath="speech_bubbles_atlas.png" width="450" height="176">
+    <SubTexture name="speech_bubble_left" x="140" y="0" width="150" height="86"/>
+    <SubTexture name="speech_bubble_left2" x="0" y="86" width="150" height="90"/>
+    <SubTexture name="speech_bubble_left3" x="150" y="86" width="150" height="90"/>
+    <SubTexture name="speech_bubble_left4" x="0" y="0" width="140" height="80"/>
+    <SubTexture name="speech_bubble_right" x="290" y="0" width="150" height="86"/>
+    <SubTexture name="speech_bubble_up" x="300" y="86" width="150" height="90"/>
+</TextureAtlas>

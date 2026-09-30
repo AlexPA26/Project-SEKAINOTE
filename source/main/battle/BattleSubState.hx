@@ -67,7 +67,7 @@ class BattleSubState extends FlxSubState
         var battleType:String = "normal";
         
         battleBG = new NormalBattleBG(battleType);
-        add(battleBG);
+        // add(battleBG);
         battleBG.fadeIn(1.0);
 
         playerBattle = new PlayerBattle(null, 1, overworldPlayer.x, overworldPlayer.y);
@@ -138,7 +138,6 @@ class BattleSubState extends FlxSubState
         add(tensionBar);
         tensionBar.appear();
 
-        // 1. Setup Target UI (Pass active enemies with live HP & Mercy bars)
         targetUI = new BattleTargetUI([activeEnemyBattle]);
         targetUI.visible = false;
         add(targetUI);
@@ -179,14 +178,13 @@ class BattleSubState extends FlxSubState
             
             if (selectedAct.useCount == 0)
             {
-                // EXAMPLE: Update stats here
-                // activeEnemyBattle.currentMercy += selectedAct.mercy_increase;
-                // activeEnemyBattle.attack -= selectedAct.attack_decrease;
                 trace("First time using " + selectedAct.name + "! Applying stat modifiers.");
             }
             
             selectedAct.useCount++;
         };
+
+        updatePartyUI();
     }
 
     override public function update(elapsed:Float):Void
@@ -199,7 +197,7 @@ class BattleSubState extends FlxSubState
             return;
         }
 
-        // HIERARCHICAL BACK BUTTON
+        // Cancel / Back Button (X or ESC) - ONLY allowed in submenu selection states
         if (FlxG.keys.justPressed.X || FlxG.keys.justPressed.ESCAPE)
         {
             if (state == ACT_SELECT)
@@ -208,7 +206,7 @@ class BattleSubState extends FlxSubState
                 setState(ACT_TARGET);
                 return;
             }
-            else if (state != MENU_SELECT && state != ACTING && state != VICTORY && state != ATTACK_SEQUENCE && state != ATTACK_RESOLVING && state != ENEMY_PHASE)
+            else if (state == FIGHT_TARGET || state == ACT_TARGET || state == MAGIC_TARGET || state == ITEM_SELECT || state == DEFEND_SELECT || state == SPARE_SELECT)
             {
                 FlxG.sound.play(AssetPaths.menu_cancel__ogg, CANCEL_VOL, false);
                 setState(MENU_SELECT);
@@ -217,33 +215,22 @@ class BattleSubState extends FlxSubState
             }
         }
 
-        // INPUT ROUTING
-        if (state == ACT_TARGET || state == FIGHT_TARGET)
+        // State-specific Input routing
+        if (state == ACT_TARGET || state == FIGHT_TARGET || state == MAGIC_TARGET)
         {
-            targetUI.handleInput();
+            if (targetUI != null) targetUI.handleInput();
         }
         else if (state == ACT_SELECT)
         {
-            actUI.handleInput();
+            if (actUI != null) actUI.handleInput();
         }
         else if (state == ACTING)
         {
             if (FlxG.keys.justPressed.Z || FlxG.keys.justPressed.ENTER)
             {
-                if (!battleInfo.isTyping) 
+                if (battleInfo != null && !battleInfo.isTyping) 
                 {
-                    setState(MENU_SELECT);
-                    battleInfo.displayNewText("* " + activeEnemyBattle.data.introText);
-                }
-            }
-        }
-        else if (state == ENEMY_PHASE)
-        {
-            if (FlxG.keys.justPressed.Z || FlxG.keys.justPressed.ENTER)
-            {
-                if (!battleInfo.isTyping)
-                {
-                    startNewPlayerTurn();
+                    startEnemyPhase();
                 }
             }
         }
@@ -251,7 +238,7 @@ class BattleSubState extends FlxSubState
         {
             if (FlxG.keys.justPressed.Z || FlxG.keys.justPressed.ENTER)
             {
-                if (!battleInfo.isTyping) 
+                if (battleInfo != null && !battleInfo.isTyping) 
                 {
                     battleInfo.visible = false;
                     endBattle(true);
@@ -259,7 +246,8 @@ class BattleSubState extends FlxSubState
             }
         }
 
-        if (state != VICTORY && state != ATTACK_SEQUENCE && state != ATTACK_RESOLVING && state != ENEMY_PHASE)
+        // Manual Turn Switching (1, 2, 3) & Debug B Key - ONLY allowed in MENU_SELECT
+        if (state == MENU_SELECT)
         {
             if (FlxG.keys.justPressed.ONE) changeTurn(1);
             if (FlxG.keys.justPressed.TWO) changeTurn(2);
@@ -268,7 +256,10 @@ class BattleSubState extends FlxSubState
             if (FlxG.keys.justPressed.B)
             {
                 setState(VICTORY);
-                battleInfo.displayNewText("* YOU WON!\n* You earned 0 EXP and 0 D$.", false);
+                if (battleInfo != null)
+                {
+                    battleInfo.displayNewText("* YOU WON!\n* You earned 0 EXP and 0 D$.", false);
+                }
             }
         }
     }
@@ -291,7 +282,6 @@ class BattleSubState extends FlxSubState
         
         if (activeEnemyBattle != null)
         {
-            // Store the tween inside pulseTween
             pulseTween = FlxTween.num(0, 255, 0.5, {type: PINGPONG, ease: FlxEase.sineInOut}, function(val:Float)
             {
                 activeEnemyBattle.setColorTransform(1, 1, 1, 1, val, val, val, 0);
@@ -342,7 +332,6 @@ class BattleSubState extends FlxSubState
                     playerBattle.playAnim("startAct");
 
                 case ATTACK_SEQUENCE, ATTACK_RESOLVING:
-                    // Managed by AttackSequence
 
                 case ENEMY_PHASE:
                     playerBattle.playAnim("idleBattle");
@@ -375,7 +364,7 @@ class BattleSubState extends FlxSubState
 
         if (interactUIs != null && interactUIs.length >= turnLogic.numTurn)
         {
-            if (state == VICTORY || state == ATTACK_SEQUENCE || state == ATTACK_RESOLVING || state == ENEMY_PHASE)
+            if (state == VICTORY || state == ATTACK_SEQUENCE || state == ATTACK_RESOLVING || state == ACTING || state == ENEMY_PHASE || state == ENEMY_TALK || state == ENEMY_ATTACK)
             {
                 // Notify every UI so none of them react to input during sequences
                 for (ui in interactUIs) ui.onBattleStateChanged(state);
@@ -395,7 +384,6 @@ class BattleSubState extends FlxSubState
             partyData[currentMemberIndex].actionUsed = true;
         }
 
-        // Check if all active party members have finished their action selection
         var allDone = true;
         for (i in 0...activeParty.length)
         {
@@ -425,13 +413,11 @@ class BattleSubState extends FlxSubState
         if (battleInfo != null) battleInfo.visible = false;
         stopEnemyPulse();
 
-        // Deactivate command buttons so the battle box is completely clear for the attack lanes
         for (ui in interactUIs)
         {
             ui.setActive(false);
         }
 
-        // Collect attackers in party order (Kris -> Susie -> Ralsei)
         var attackers:Array<PartyMemberData> = [];
         for (member in partyData)
         {
@@ -449,26 +435,29 @@ class BattleSubState extends FlxSubState
                 currentAttackSequence = null;
             }
             
-            // Branch the combat flow based on the enemy's survival
             if (activeEnemyBattle.isDefeated())
             {
                 setState(VICTORY);
                 
+                var totalXp:Int = 0;
+                if (activeEnemyBattle.data != null && activeEnemyBattle.data.stats != null && Reflect.field(activeEnemyBattle.data.stats, "experience") != null)
+                {
+                    totalXp = Reflect.field(activeEnemyBattle.data.stats, "experience");
+                }
+
                 if (battleInfo != null)
                 {
                     battleInfo.visible = true;
-                    battleInfo.displayNewText("* YOU WON!\n* You earned 0 EXP and 50 D$.", false);
+                    battleInfo.displayNewText("* YOU WON!\n* You earned " + totalXp + " EXP and 50 D$.", false);
                 }
             }
             else
             {
-                // Enemy is still alive, proceed to their turn
                 startEnemyPhase();
             }
         });
         
         add(currentAttackSequence);
-        // Force to the very top of the render list so battleBox.box never draws over it
         members.remove(currentAttackSequence);
         members.push(currentAttackSequence);
     }
@@ -478,6 +467,12 @@ class BattleSubState extends FlxSubState
         setState(ENEMY_PHASE);
         
         if (battleInfo != null) battleInfo.visible = false;
+        stopEnemyPulse();
+
+        for (ui in interactUIs)
+        {
+            ui.setActive(false);
+        }
 
         var validTargets:Array<PartyMemberData> = [];
         for (member in partyData)
@@ -485,28 +480,79 @@ class BattleSubState extends FlxSubState
             if (!member.isDowned()) validTargets.push(member);
         }
 
+        if (validTargets.length == 0)
+        {
+            openSubState(new GameOverSubState());
+            return;
+        }
+
         var targetIndex = FlxG.random.int(0, validTargets.length - 1);
         var targetedMember = validTargets[targetIndex];
         trace("Enemy targets: " + targetedMember.name);
 
+        // Pick attack from enemy JSON data
+        var attackList:Array<Dynamic> = (activeEnemyBattle.data != null && activeEnemyBattle.data.attacks != null) ? activeEnemyBattle.data.attacks : [];
+        var chosenAttack:Dynamic = null;
+        if (attackList.length > 0)
+        {
+            var atkIdx = FlxG.random.int(0, attackList.length - 1);
+            chosenAttack = attackList[atkIdx];
+        }
+
+        currentEnemyAttack = new EnemyAttack(targetedMember, chosenAttack, tensionBar, playerBattle, updatePartyUI, function() 
+        {
+            if (currentEnemyAttack != null)
+            {
+                remove(currentEnemyAttack, true);
+                currentEnemyAttack = null;
+            }
+
+            if (isAllPartyDowned())
+            {
+                openSubState(new GameOverSubState());
+            }
+            else
+            {
+                startNewPlayerTurn();
+            }
+        });
+        add(currentEnemyAttack);
+
+        remove(playerBattle, true);
+        add(playerBattle);
+        
+        remove(activeEnemyBattle, true);
+        add(activeEnemyBattle);
+
+        // Add Target Icon
         var targetIcon = new FlxSprite(playerBattle.x + 40, playerBattle.y + 40);
         targetIcon.loadGraphic(AssetPaths.target_icon__png, true, 34, 34);
         targetIcon.animation.add("active", [0, 1], 2, true);
         targetIcon.animation.play("active");
-        targetIcon.scale.set(2, 2);
+        targetIcon.scale.set(2.5, 2.5);
         add(targetIcon);
 
-        new FlxTimer().start(2.0, function(_) 
+        // Enemy speech bubble
+        var bubbleX = activeEnemyBattle.x - 120;
+        var bubbleY = activeEnemyBattle.y - 40;
+        var speechText = "Acho tú, cómo me pone Paqui. Bien gorditas.";
+        var animId = 1;
+        var dialogues:Array<Dynamic> = (activeEnemyBattle.data != null && activeEnemyBattle.data.dialogues != null) ? activeEnemyBattle.data.dialogues : [];
+        if (dialogues.length > 0)
+        {
+            var d = dialogues[FlxG.random.int(0, dialogues.length - 1)];
+            if (d.text != null) speechText = d.text;
+            if (d.animId != null) animId = d.animId;
+        }
+        var speech = new EnemySpeech(bubbleX, bubbleY, animId, speechText, 16, 0xFF000000);
+        add(speech);
+
+        new FlxTimer().start(2.5, function(_) 
         {
             targetIcon.destroy();
 
-            currentEnemyAttack = new EnemyAttack(targetedMember, function() 
-            {
-                currentEnemyAttack = null;
-                startNewPlayerTurn();
-            });
-            
-            add(currentEnemyAttack);
+            if (currentEnemyAttack != null) { currentEnemyAttack.startArena(); }
+            if (speech != null) { speech.destroy(); speech = null; }
         });
     }
 
@@ -517,14 +563,51 @@ class BattleSubState extends FlxSubState
             member.resetTurn();
         }
 
+        updatePartyUI();
+
         changeTurn(1);
         setState(MENU_SELECT);
+
+        var turnTexts:Array<String> = (activeEnemyBattle.data != null && activeEnemyBattle.data.turnTexts != null) ? activeEnemyBattle.data.turnTexts : [];
+        var turnText:String = "";
+        if (turnTexts.length > 0)
+        {
+            var textIdx = (activeEnemyBattle.totalTurns) % turnTexts.length;
+            turnText = turnTexts[textIdx];
+        }
+        else
+        {
+            turnText = activeEnemyBattle.data.introText;
+        }
+        activeEnemyBattle.totalTurns++;
 
         if (battleInfo != null)
         {
             battleInfo.visible = true;
-            battleInfo.displayNewText("* " + activeEnemyBattle.data.introText);
+            battleInfo.displayNewText("* " + turnText);
         }
+    }
+
+    public function updatePartyUI():Void
+    {
+        if (interactUIs == null || partyData == null) return;
+
+        for (i in 0...interactUIs.length)
+        {
+            if (i < partyData.length && interactUIs[i] != null)
+            {
+                interactUIs[i].updateHP(partyData[i].currentHp, partyData[i].maxHp);
+            }
+        }
+    }
+
+    public function isAllPartyDowned():Bool
+    {
+        for (member in partyData)
+        {
+            if (!member.isDowned()) return false;
+        }
+        return true;
     }
 
     function changeTurn(playerIndex:Int):Void

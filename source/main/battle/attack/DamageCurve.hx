@@ -20,9 +20,9 @@ class DamageCurve
     [
         { distance: 0.0,   damage: 1.00 },
         { distance: 9.0,   damage: 1.00 },
-        { distance: 10.0,  damage: 0.95 },
-        { distance: 20.0,  damage: 0.70 },
-        { distance: 30.0,  damage: 0.55 },
+        { distance: 10.0,   damage: 0.90 },
+        { distance: 15.0,  damage: 0.80 },
+        { distance: 30.0,  damage: 0.50 },
         { distance: 40.0,  damage: 0.20 },
         { distance: 50.0,  damage: 0.10 },
         { distance: 60.0, damage: 0.05 }
@@ -33,13 +33,12 @@ class DamageCurve
     public static var latePoints:Array<KeyPoint> =
     [
         { distance: 0.0,  damage: 1.00 },
-        { distance: 9.0,  damage: 0.90 },
-        { distance: 20.0, damage: 0.60 },
-        { distance: 30.0, damage: 0.30 },
-        { distance: 40.0, damage: 0.00 }
+        { distance: 9.0,  damage: 0.80 },
+        { distance: 20.0, damage: 0.30 },
+        { distance: 30.0, damage: 0.10 }
     ];
 
-    public static var maxLateDistance:Float = 50.0;
+    public static var maxLateDistance:Float = 30.0;
 
     public static function evaluate(signedDistance:Float):HitEvaluation
     {

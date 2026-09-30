@@ -65,6 +65,7 @@ class PlayerBattle extends FlxSprite
         addOffset("actReady", -55, -56);
         addOffset("startAct", -55, -56);
         addOffset("endAct", -55, -56);
+        addOffset("hurt", -65, -56);
         addOffset("itemReady", -55, -56);
         addOffset("defend", -75, -65);
         addOffset("down", -55, -56);

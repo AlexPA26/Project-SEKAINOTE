@@ -1,66 +1,167 @@
 package main.battle;
 
-import flixel.tweens.FlxEase;
-import flixel.tweens.FlxTween;
 import flixel.FlxG;
 import flixel.FlxSprite;
 import flixel.group.FlxSpriteGroup;
+import flixel.text.FlxText;
+import flixel.tweens.FlxEase;
+import flixel.tweens.FlxTween;
 import flixel.util.FlxColor;
 
 class TensionBar extends FlxSpriteGroup
 {
-    var state:PlayState;
+    public var currentTP:Float = 0;
+    public var maxTP:Float = 100;
+
     var bg:FlxSprite;
+    var fillBar:FlxSprite;
     var sprite:FlxSprite;
+    var tpText:FlxText;
     var timer:Float = 0.25;
 
     var offsetPosX:Int = 50;
     var offsetPosXY:Int = 50;
+    var barHeight:Float = 300;
+    var barWidth:Float = 30;
 
-    public function new(state:PlayState)
+    public function new(?state:Dynamic)
     {
-        super(x, y);
+        super(0, 0);
+        scrollFactor.set(0, 0);
 
-        bg = new FlxSprite((0 - offsetPosX), (offsetPosX * 2.5) - offsetPosXY);
-        bg.makeGraphic(30, 300, 0xFF420000);
+        var startBgX = (0 - offsetPosX);
+        var startY = (offsetPosX * 2.5) - offsetPosXY;
+
+        // Background dark bar
+        bg = new FlxSprite(startBgX, startY);
+        bg.makeGraphic(Std.int(barWidth), 300, 0xFF420000);
+        bg.scrollFactor.set(0, 0);
         add(bg);
 
-        sprite = new FlxSprite((0 - offsetPosX * 2), (offsetPosX * 2.5) - offsetPosXY);
+        fillBar = new FlxSprite(startBgX, startY);
+        fillBar.makeGraphic(Std.int(barWidth), 1, 0xFFF2FF00);
+        fillBar.scrollFactor.set(0, 0);
+        add(fillBar);
+
+        sprite = new FlxSprite((0 - offsetPosX * 2), startY);
         sprite.loadGraphic(AssetPaths.tensionBar__png, false);
+        sprite.scrollFactor.set(0, 0);
         add(sprite);
+
+        tpText = new FlxText((0 - offsetPosX * 2), startY + barHeight - 5, 60, "0%", 32);
+        tpText.setFormat(AssetPaths.deltarune__otf, 32, FlxColor.WHITE, CENTER);
+        tpText.scrollFactor.set(0, 0);
+        add(tpText);
+
+        updateVisuals();
+    }
+
+    public function addTP(amount:Float):Void
+    {
+        currentTP += amount;
+        if (currentTP > maxTP) currentTP = maxTP;
+        updateVisuals();
+    }
+
+    public function useTP(cost:Float):Bool
+    {
+        if (currentTP >= cost)
+        {
+            currentTP -= cost;
+            updateVisuals();
+            return true;
+        }
+        return false;
+    }
+
+    public function getTP():Float
+    {
+        return currentTP;
+    }
+
+    public function updateVisuals():Void
+    {
+        var percent:Float = (maxTP > 0) ? (currentTP / maxTP) : 0;
+        if (percent > 1.0) percent = 1.0;
+        if (percent < 0.0) percent = 0.0;
+
+        var targetFillHeight:Float = barHeight * percent;
+        if (targetFillHeight < 1) targetFillHeight = 1;
+
+        fillBar.scale.set(1, targetFillHeight);
+        fillBar.y = bg.y + barHeight - targetFillHeight;
+
+        if (currentTP >= maxTP)
+        {
+            fillBar.color = 0xFFFFFF83;
+            if (tpText != null)
+            {
+                tpText.text = "MAX";
+                tpText.color = FlxColor.YELLOW;
+            }
+        }
+        else
+        {
+            fillBar.color = 0xFFF2FF00;
+            if (tpText != null)
+            {
+                tpText.text = Std.int(currentTP) + "%";
+                tpText.color = FlxColor.WHITE;
+            }
+        }
     }
 
     public function appear():Void
     {
-        FlxTween.tween(sprite, {x: (offsetPosX / 2), y: (offsetPosX * 2.5) - offsetPosXY }, timer, { ease: FlxEase.quadInOut } );
-        FlxTween.tween(bg, {x: offsetPosX + (offsetPosX / 2), y: (offsetPosX * 2.5) - offsetPosXY }, timer, { ease: FlxEase.quadInOut } );
+        var targetSpriteX:Float = (offsetPosX / 2); // 25
+        var targetBgX:Float = (offsetPosX * 1.5);
+        var targetY:Float = (offsetPosX * 2.5) - offsetPosXY; // 75
+
+        FlxTween.tween(sprite, {x: targetSpriteX, y: targetY}, timer, {ease: FlxEase.quadInOut});
+        FlxTween.tween(bg, {x: targetBgX, y: targetY}, timer, {ease: FlxEase.quadInOut});
+        FlxTween.tween(fillBar, {x: targetBgX}, timer, {ease: FlxEase.quadInOut});
+        FlxTween.tween(tpText, {x: targetSpriteX - 10, y: targetY + 115}, timer,
+        {
+            ease: FlxEase.quadInOut,
+            onUpdate: function(_) { updateVisuals(); }
+        });
     }
 
     public function end():Void
     {
-        FlxTween.tween(sprite, { x: (0 - offsetPosX * 2),  y: (offsetPosX * 2.5) - offsetPosXY }, timer + timer,
-        {
+        var startBgX:Float = (0 - offsetPosX);
+        var startSpriteX:Float = (0 - offsetPosX * 2);
+        var startY:Float = (offsetPosX * 2.5) - offsetPosXY;
+
+        FlxTween.tween(sprite, {x: startSpriteX, y: startY}, timer * 2, {
             ease: FlxEase.quadIn,
-            onComplete: function(tween:FlxTween)
+            onComplete: function(_)
             {
-                if (sprite != null)
-                {
-                    sprite.destroy();
-                    sprite = null;
-                }
+                if (sprite != null) { sprite.destroy(); sprite = null; }
             }
         });
 
-        FlxTween.tween(bg, { x: (0 - offsetPosX),  y: (offsetPosX * 2.5) - offsetPosXY }, timer + timer,
-        {
+        FlxTween.tween(bg, {x: startBgX, y: startY}, timer * 2, {
             ease: FlxEase.quadIn,
-            onComplete: function(tween:FlxTween)
+            onComplete: function(_)
             {
-                if (bg != null)
-                {
-                    bg.destroy();
-                    bg = null;
-                }
+                if (bg != null) { bg.destroy(); bg = null; }
+            }
+        });
+
+        FlxTween.tween(fillBar, {x: startBgX}, timer * 2, {
+            ease: FlxEase.quadIn,
+            onComplete: function(_)
+            {
+                if (fillBar != null) { fillBar.destroy(); fillBar = null; }
+            }
+        });
+
+        FlxTween.tween(tpText, {x: startSpriteX}, timer * 2, {
+            ease: FlxEase.quadIn,
+            onComplete: function(_)
+            {
+                if (tpText != null) { tpText.destroy(); tpText = null; }
             }
         });
     }

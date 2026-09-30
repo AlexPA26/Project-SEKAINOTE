@@ -32,11 +32,10 @@ class AttackSequence extends FlxGroup
 
         trace("AttackSequence created with " + partyAttackers.length + " attackers");
 
-        // Build attack tracks for each attacking party member
         for (i in 0...partyAttackers.length)
         {
             var member = partyAttackers[i];
-            var startDelay = i * 0.75; // 0.75s staggered delay for subsequent members
+            var startDelay = i * 0.75;
             
             var track = new AttackTrackUI(member.id, i, startDelay, 420.0);
             track.onHit = function(eval:HitEvaluation)

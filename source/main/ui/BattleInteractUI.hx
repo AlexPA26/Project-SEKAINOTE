@@ -44,6 +44,10 @@ class BattleInteractUI extends FlxSpriteGroup
     public var actionTypes:Array<String>;
     public var selectedActionIndex:Int = 0;
 
+    public var hpBg:FlxSprite;
+    public var hpFill:FlxSprite;
+    public var hpValTxt:FlxText;
+
     public var onSelect:Int->Void;
 
     public function new(playerIndex:Int = 1, charID:String = "kris")
@@ -96,14 +100,65 @@ class BattleInteractUI extends FlxSpriteGroup
         var hpTxt = new FlxText(160, 30, 0, "HP", 14);
         hpTxt.setFormat("assets/fonts/deltarune.otf", 14, FlxColor.WHITE);
 
-        var hpBg = new FlxSprite(offsetBarX, offsetBarY).makeGraphic(hpbarWidth, hpbarHeight, 0xFF800000);
-        var hpFill = new FlxSprite(offsetBarX, offsetBarY).makeGraphic(hpbarWidth, hpbarHeight, 0xFF00E5FF);
+        var charColor:FlxColor = switch (charID)
+        {
+            case "susie": 0xFFFF33CC;
+            case "ralsei": 0xFF00FF44;
+            default: 0xFF00E5FF;
+        };
+
+        hpBg = new FlxSprite(offsetBarX, offsetBarY).makeGraphic(hpbarWidth, hpbarHeight, 0xFF800000);
+        hpFill = new FlxSprite(offsetBarX, offsetBarY).makeGraphic(hpbarWidth, hpbarHeight, charColor);
+
+        hpValTxt = new FlxText(offsetBarX + 5, offsetBarY - 28, hpbarWidth, " / ", 18);
+        hpValTxt.setFormat("assets/fonts/deltarune.otf", 18, FlxColor.WHITE, RIGHT);
 
         statsGroup.add(hpTxt);
         statsGroup.add(hpBg);
         statsGroup.add(hpFill);
+        statsGroup.add(hpValTxt);
         
         add(statsGroup);
+    }
+
+    public function updateHP(current:Int, max:Int):Void
+    {
+        var ratio:Float = (max > 0) ? (current / max) : 0;
+        if (ratio < 0) ratio = 0;
+        if (ratio > 1) ratio = 1;
+
+        var fillW:Int = Math.round(hpbarWidth * ratio);
+
+        if (current <= 0 || fillW <= 0)
+        {
+            hpFill.visible = false;
+        }
+        else
+        {
+            hpFill.visible = true;
+            var charColor:FlxColor = switch (characterID)
+            {
+                case "susie": 0xFFFF33CC;
+                case "ralsei": 0xFF00FF44;
+                default: 0xFF00E5FF;
+            };
+            hpFill.makeGraphic(fillW, hpbarHeight, charColor);
+        }
+
+        if (hpValTxt != null)
+        {
+            hpValTxt.text = current + "/" + max;
+            if (current <= 0)
+            {
+                hpValTxt.color = FlxColor.RED;
+                if (charIcon != null) charIcon.animation.play("faint");
+            }
+            else
+            {
+                hpValTxt.color = FlxColor.WHITE;
+                if (charIcon != null && charIcon.animation.name == "faint") charIcon.animation.play("normal");
+            }
+        }
     }
 
     override public function update(elapsed:Float):Void
@@ -334,17 +389,19 @@ class BattleInteractUI extends FlxSpriteGroup
 
         switch (newState)
         {
-            case MENU_SELECT:
-                actionGroup.visible = true;
-                updateButtonStates();
-
-            case FIGHT_SELECT, ACT_SELECT, SPARE_SELECT:
-
-            case ITEM_SELECT:
-
-            case DEFEND_SELECT:
+            case MENU_SELECT, FIGHT_SELECT, FIGHT_TARGET, ACT_SELECT, ACT_TARGET, MAGIC_SELECT, MAGIC_TARGET, ITEM_SELECT, DEFEND_SELECT, SPARE_SELECT:
+                if (isActive)
+                {
+                    actionGroup.visible = true;
+                    updateButtonStates();
+                }
+                else
+                {
+                    actionGroup.visible = false;
+                }
 
             default:
+                actionGroup.visible = false;
         }
     }
 
@@ -361,7 +418,7 @@ class BattleInteractUI extends FlxSpriteGroup
         selectedActionIndex = 0;
         updateButtonStates();
 
-        FlxTween.tween(statsGroup, { y: baseY }, 0.35, { ease: FlxEase.quadInOut });
+        FlxTween.tween(statsGroup, { y: baseY - 7 }, 0.35, { ease: FlxEase.quadInOut });
     }
 
     public function setActive(active:Bool):Void
@@ -386,7 +443,7 @@ class BattleInteractUI extends FlxSpriteGroup
             
             FlxTween.tween(actionGroup, { y: baseY }, tweenDuration, { ease: FlxEase.quadOut });
             FlxTween.tween(selectActive, { y: baseY - (popOffset - 5)}, tweenDuration, { ease: FlxEase.quadOut });
-            FlxTween.tween(statsGroup, { y: (baseY) - popOffset }, tweenDuration, { ease: FlxEase.quadOut });
+            FlxTween.tween(statsGroup, { y: baseY - popOffset }, tweenDuration, { ease: FlxEase.quadOut });
         }
         else
         {
@@ -411,7 +468,7 @@ class BattleInteractUI extends FlxSpriteGroup
                     }
                 });
 
-                FlxTween.tween(statsGroup, { y: baseY - 10 }, tweenDuration, { ease: FlxEase.quadIn });
+                FlxTween.tween(statsGroup, { y: baseY - 7 }, tweenDuration, { ease: FlxEase.quadIn });
             }
             else
             {
@@ -422,7 +479,7 @@ class BattleInteractUI extends FlxSpriteGroup
                 actionGroup.y = baseY + 60;
                 actionGroup.visible = false;
                 
-                statsGroup.y = baseY;
+                FlxTween.tween(statsGroup, { y: baseY - 7 }, tweenDuration, { ease: FlxEase.quadIn });
             }
         }
     }

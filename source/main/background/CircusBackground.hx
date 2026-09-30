@@ -34,7 +34,7 @@ class CircusBackground extends FlxSprite
     
     public var innerSquareSize:Float = 100;
     public var innerCenterHeight:Float = -135;
-    public var ceilingInnerCenterHeight:Float = -400;
+    public var ceilingInnerCenterHeight:Float = -305;
     public var meetInMiddle:Bool = false; 
     
     public var numSidesInner:Int = 8;
