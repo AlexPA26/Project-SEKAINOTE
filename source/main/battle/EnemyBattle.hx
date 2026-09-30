@@ -96,7 +96,8 @@ class EnemyBattle extends FlxSprite
         var elapsedHurt:Float = 0.0;
         
         // Fast horizontal oscillation for ~duration seconds
-        hurtTween = FlxTween.num(0, duration, duration, {
+        hurtTween = FlxTween.num(0, duration, duration,
+        {
             onUpdate: function(t:FlxTween)
             {
                 var progress:Float = t.percent;

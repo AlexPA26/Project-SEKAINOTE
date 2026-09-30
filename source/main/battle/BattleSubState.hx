@@ -67,7 +67,7 @@ class BattleSubState extends FlxSubState
         var battleType:String = "normal";
         
         battleBG = new NormalBattleBG(battleType);
-        // add(battleBG);
+        add(battleBG);
         battleBG.fadeIn(1.0);
 
         playerBattle = new PlayerBattle(null, 1, overworldPlayer.x, overworldPlayer.y);
@@ -490,7 +490,6 @@ class BattleSubState extends FlxSubState
         var targetedMember = validTargets[targetIndex];
         trace("Enemy targets: " + targetedMember.name);
 
-        // Pick attack from enemy JSON data
         var attackList:Array<Dynamic> = (activeEnemyBattle.data != null && activeEnemyBattle.data.attacks != null) ? activeEnemyBattle.data.attacks : [];
         var chosenAttack:Dynamic = null;
         if (attackList.length > 0)

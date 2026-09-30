@@ -39,7 +39,7 @@ class TensionBar extends FlxSpriteGroup
         add(bg);
 
         fillBar = new FlxSprite(startBgX, startY);
-        fillBar.makeGraphic(Std.int(barWidth), 1, 0xFFF2FF00);
+        fillBar.makeGraphic(Std.int(barWidth), 1, 0xFFFFA200);
         fillBar.scrollFactor.set(0, 0);
         add(fillBar);
 
@@ -48,7 +48,7 @@ class TensionBar extends FlxSpriteGroup
         sprite.scrollFactor.set(0, 0);
         add(sprite);
 
-        tpText = new FlxText((0 - offsetPosX * 2), startY + barHeight - 5, 60, "0%", 32);
+        tpText = new FlxText((0 - offsetPosX * 2), (offsetPosX * 2.5) - offsetPosXY + 100, 60, "0%", 32);
         tpText.setFormat(AssetPaths.deltarune__otf, 32, FlxColor.WHITE, CENTER);
         tpText.scrollFactor.set(0, 0);
         add(tpText);
@@ -102,7 +102,7 @@ class TensionBar extends FlxSpriteGroup
         }
         else
         {
-            fillBar.color = 0xFFF2FF00;
+            fillBar.color = 0xFFFFA200;
             if (tpText != null)
             {
                 tpText.text = Std.int(currentTP) + "%";
@@ -120,7 +120,7 @@ class TensionBar extends FlxSpriteGroup
         FlxTween.tween(sprite, {x: targetSpriteX, y: targetY}, timer, {ease: FlxEase.quadInOut});
         FlxTween.tween(bg, {x: targetBgX, y: targetY}, timer, {ease: FlxEase.quadInOut});
         FlxTween.tween(fillBar, {x: targetBgX}, timer, {ease: FlxEase.quadInOut});
-        FlxTween.tween(tpText, {x: targetSpriteX - 10, y: targetY + 115}, timer,
+        FlxTween.tween(tpText, {x: targetSpriteX - 10, y: targetY + 100}, timer,
         {
             ease: FlxEase.quadInOut,
             onUpdate: function(_) { updateVisuals(); }

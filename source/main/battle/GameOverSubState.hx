@@ -39,9 +39,7 @@ class GameOverSubState extends FlxSubState
     {
         super.create();
 
-        deathCount++;
-
-        // 1. Black background
+        if (FlxG.sound.music != null) { FlxG.sound.music.stop(); }
         bg = new FlxSprite().makeGraphic(FlxG.width, FlxG.height, FlxColor.BLACK);
         bg.scrollFactor.set(0, 0);
         add(bg);
@@ -63,7 +61,6 @@ class GameOverSubState extends FlxSubState
         // Sound: soultear_go
         FlxG.sound.play(AssetPaths.soultear_go__ogg, 1.0, false);
 
-        // 3. Game Over Image Setup
         gameOverImage = new FlxSprite();
         gameOverImage.loadGraphic(AssetPaths.gameOver_text__png);
         gameOverImage.screenCenter();
@@ -332,7 +329,10 @@ class GameOverSubState extends FlxSubState
                         {
                             mkTimer(1.0, function(_)
                             {
-                                quickReset();
+                                #if sys
+                                Sys.exit(0);
+                                #else trace("Quit not supported.");
+                                #end
                             });
                         }
                     });

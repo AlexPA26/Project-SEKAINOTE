@@ -221,7 +221,7 @@ class EnemyAttack extends FlxGroup
                     }
 
                     grazeHitbox.alpha = 0.6;
-                    FlxG.sound.play(AssetPaths.menu_confirm__ogg, 0.5, false);
+                    FlxG.sound.play(AssetPaths.graze__ogg, 0.5, false);
                 }
             });
         }
@@ -230,7 +230,7 @@ class EnemyAttack extends FlxGroup
         if (invincibleTimer > 0)
         {
             invincibleTimer -= elapsed;
-            soul.alpha = (invincibleTimer % 0.16 < 0.08) ? 0.3 : 1.0;
+            soul.alpha = 0.5;
         }
         else
         {
@@ -243,7 +243,7 @@ class EnemyAttack extends FlxGroup
                     var proj:BaseProjectile = Std.isOfType(hazard, BaseProjectile) ? cast hazard : null;
                     if (proj != null && proj.hasHitPlayer) return;
 
-                    invincibleTimer = 0.8;
+                    invincibleTimer = 1.5;
                     if (proj != null) proj.hasHitPlayer = true;
 
                     var dmg = (proj != null) ? proj.damage : 15;
@@ -255,12 +255,20 @@ class EnemyAttack extends FlxGroup
                         targetMember.takeDamage(finalDmg);
                     }
 
-                    FlxG.sound.play(AssetPaths.enemy_damage__ogg, 0.85, false);
-                    FlxG.camera.shake(0.012, 0.15);
+                    FlxG.sound.play(AssetPaths.player_hit__ogg, 0.85, false);
+                    FlxG.camera.shake(0.005, 0.085);
 
                     if (playerBattle != null)
                     {
                         playerBattle.playAnim("hurt", true);
+
+                        new FlxTimer().start(1, function(_) 
+                        {
+                            if (playerBattle != null && playerBattle.animation.curAnim.name == "hurt")
+                            {
+                                playerBattle.playAnim("idleBattle", true);
+                            }
+                        });
                     }
 
                     if (onHpChangedCallback != null)
