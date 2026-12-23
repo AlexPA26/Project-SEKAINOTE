@@ -35,20 +35,56 @@ class AttackSequence extends FlxGroup
         for (i in 0...partyAttackers.length)
         {
             var member = partyAttackers[i];
-            var startDelay = i * 0.75;
-            
-            var track = new AttackTrackUI(member.id, i, startDelay, 420.0);
+            var trackIndex = i;
+
+            var track = new AttackTrackUI(member.id, i, 420.0);
             track.onHit = function(eval:HitEvaluation)
             {
-                handleHitResolution(member, eval);
+                handleHitResolution(trackIndex, member, eval);
             };
             add(track);
             tracks.push(track);
         }
+
+        if (tracks.length > 0)
+        {
+            tracks[0].startTrack();
+            tracks[0].setInputEnabled(true);
+
+            for (i in 1...tracks.length)
+            {
+                var trackIndex = i;
+                var track = tracks[i];
+                var minDelay = trackIndex == 1 ? 0 : 0.75;
+                var maxDelay = trackIndex == 1 ? 0.5 : 1.0;
+                var spawnDelay = FlxG.random.float(minDelay, maxDelay);
+
+                new FlxTimer().start(spawnDelay, function(_)
+                {
+                    if (isSequenceEnded) return;
+
+                    track.startTrack();
+                    if (trackIndex == resolvedCount) track.setInputEnabled(true);
+                });
+            }
+        }
     }
 
-    function handleHitResolution(member:PartyMemberData, eval:HitEvaluation):Void
+    override public function update(elapsed:Float):Void
     {
+        if (!isSequenceEnded && resolvedCount < tracks.length && tracks[resolvedCount].hasStarted
+            && (FlxG.keys.justPressed.Z || FlxG.keys.justPressed.ENTER))
+        {
+            tracks[resolvedCount].handleInput();
+        }
+
+        super.update(elapsed);
+    }
+
+    function handleHitResolution(trackIndex:Int, member:PartyMemberData, eval:HitEvaluation):Void
+    {
+        if (isSequenceEnded || trackIndex != resolvedCount) return;
+
         // 1. Play attacker "attack" animation
         if (playerBattle != null)
         {
@@ -106,8 +142,12 @@ class AttackSequence extends FlxGroup
 
         resolvedCount++;
 
-        // When all attackers have struck, wait for animations then finish sequence
-        if (resolvedCount >= partyAttackers.length)
+        if (resolvedCount < tracks.length)
+        {
+            var nextTrack = tracks[resolvedCount];
+            if (nextTrack.hasStarted) nextTrack.setInputEnabled(true);
+        }
+        else
         {
             new FlxTimer().start(1.1, function(_)
             {

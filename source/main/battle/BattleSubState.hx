@@ -23,7 +23,8 @@ class BattleSubState extends FlxSubState
     static final CANCEL_VOL:Float = 0.75;
 
     public var state:BattleState;
-    var justChangedState:Bool = false; 
+    var justChangedState:Bool = false;
+    var currentTP:TensionBar;
 
     var overworldPlayer:PlayerOverworld;
     var overworldEnemy:EnemyOverworld;
@@ -94,9 +95,19 @@ class BattleSubState extends FlxSubState
         var attack:Int = (stats != null && stats.attack != null) ? Std.parseInt(Std.string(stats.attack)) : 0;
         var defense:Int = (stats != null && stats.defense != null) ? Std.parseInt(Std.string(stats.defense)) : 0;
 
-        return [
-            new PartyMemberData("kris", "Kris", health, attack, defense)
-        ];
+        var members:Array<PartyMemberData> = [];
+        for (memberId in activeParty)
+        {
+            var memberName:String = switch (memberId)
+            {
+                case "kris": "Kris";
+                case "susie": "Susie";
+                case "ralsei": "Ralsei";
+                default: memberId;
+            };
+            members.push(new PartyMemberData(memberId, memberName, health, attack, defense));
+        }
+        return members;
     }
 
     function spawnUI():Void
@@ -246,12 +257,10 @@ class BattleSubState extends FlxSubState
             }
         }
 
-        // Manual Turn Switching (1, 2, 3) & Debug B Key - ONLY allowed in MENU_SELECT
+        // Manual Turn Switching (Debug) & Debug B Key - ONLY allowed in MENU_SELECT
         if (state == MENU_SELECT)
         {
             if (FlxG.keys.justPressed.ONE) changeTurn(1);
-            if (FlxG.keys.justPressed.TWO) changeTurn(2);
-            if (FlxG.keys.justPressed.THREE) changeTurn(3);
 
             if (FlxG.keys.justPressed.B)
             {
@@ -271,8 +280,36 @@ class BattleSubState extends FlxSubState
             case 0: setState(FIGHT_TARGET);
             case 1: setState(activeParty[turnLogic.numTurn - 1] == "kris" ? ACT_TARGET : MAGIC_TARGET);
             case 2: setState(ITEM_SELECT);
-            case 3: setState(DEFEND_SELECT);
+            case 3: handlePartyDefend();
             case 4: setState(SPARE_SELECT); // Can be changed to SPARE_TARGET later
+        }
+    }
+
+    function handlePartyDefend():Void
+    {
+        setState(DEFEND_SELECT);
+
+        var currentMemberIndex = turnLogic.numTurn - 1;
+        if (currentMemberIndex < partyData.length && !partyData[currentMemberIndex].isDowned())
+        {
+            partyData[currentMemberIndex].actionUsed = true;
+            partyData[currentMemberIndex].isDefending = true;
+        }
+
+        if (!hasPendingPartyActions())
+        {
+            startEnemyPhase();
+        }
+        else
+        {
+            var nextTurn = findNextPendingPartyTurn(currentMemberIndex + 1);
+            if (nextTurn > 0) changeTurn(nextTurn);
+            setState(MENU_SELECT);
+            // Keep the defending pose visible until this member is actually hurt or the turn resets.
+            if (playerBattle != null && partyData[currentMemberIndex] != null && partyData[currentMemberIndex].isDefending)
+            {
+                playerBattle.playAnim("defend", true);
+            }
         }
     }
 
@@ -334,13 +371,21 @@ class BattleSubState extends FlxSubState
                 case ATTACK_SEQUENCE, ATTACK_RESOLVING:
 
                 case ENEMY_PHASE:
-                    playerBattle.playAnim("idleBattle");
+                    if (partyData.length > 0 && partyData[0].isDefending)
+                    {
+                        playerBattle.playAnim("defend");
+                    }
+                    else
+                    {
+                        playerBattle.playAnim("idleBattle");
+                    }
 
                 case ITEM_SELECT:
                     playerBattle.playAnim("itemReady");
 
                 case DEFEND_SELECT:
                     playerBattle.playAnim("defend");
+                    tensionBar.addTP(16);
 
                 case SPARE_SELECT:
                     playerBattle.playAnim("actReady");
@@ -384,23 +429,14 @@ class BattleSubState extends FlxSubState
             partyData[currentMemberIndex].actionUsed = true;
         }
 
-        var allDone = true;
-        for (i in 0...activeParty.length)
-        {
-            if (i < partyData.length && !partyData[i].actionUsed)
-            {
-                allDone = false;
-                break;
-            }
-        }
-
-        if (allDone)
+        if (!hasPendingPartyActions())
         {
             startPlayerAttackSequence(enemy);
         }
         else
         {
-            changeTurn(turnLogic.numTurn + 1);
+            var nextTurn = findNextPendingPartyTurn(currentMemberIndex + 1);
+            if (nextTurn > 0) changeTurn(nextTurn);
             setState(MENU_SELECT);
         }
     }
@@ -500,6 +536,9 @@ class BattleSubState extends FlxSubState
 
         currentEnemyAttack = new EnemyAttack(targetedMember, chosenAttack, tensionBar, playerBattle, updatePartyUI, function() 
         {
+            var deathSoulX:Null<Float> = currentEnemyAttack != null && currentEnemyAttack.soul != null ? currentEnemyAttack.soul.x : null;
+            var deathSoulY:Null<Float> = currentEnemyAttack != null && currentEnemyAttack.soul != null ? currentEnemyAttack.soul.y : null;
+
             if (currentEnemyAttack != null)
             {
                 remove(currentEnemyAttack, true);
@@ -508,7 +547,7 @@ class BattleSubState extends FlxSubState
 
             if (isAllPartyDowned())
             {
-                openSubState(new GameOverSubState());
+                openSubState(new GameOverSubState(deathSoulX, deathSoulY));
             }
             else
             {
@@ -516,6 +555,15 @@ class BattleSubState extends FlxSubState
             }
         });
         add(currentEnemyAttack);
+
+        remove(tensionBar, true);
+        add(tensionBar);
+
+        for (ui in interactUIs)
+        {
+            remove(ui, true);
+            add(ui);
+        }
 
         remove(playerBattle, true);
         add(playerBattle);
@@ -534,7 +582,7 @@ class BattleSubState extends FlxSubState
         // Enemy speech bubble
         var bubbleX = activeEnemyBattle.x - 120;
         var bubbleY = activeEnemyBattle.y - 40;
-        var speechText = "Acho tú, cómo me pone Paqui. Bien gorditas.";
+        var speechText = "";
         var animId = 1;
         var dialogues:Array<Dynamic> = (activeEnemyBattle.data != null && activeEnemyBattle.data.dialogues != null) ? activeEnemyBattle.data.dialogues : [];
         if (dialogues.length > 0)
@@ -568,7 +616,7 @@ class BattleSubState extends FlxSubState
         setState(MENU_SELECT);
 
         var turnTexts:Array<String> = (activeEnemyBattle.data != null && activeEnemyBattle.data.turnTexts != null) ? activeEnemyBattle.data.turnTexts : [];
-        var turnText:String = "";
+        var turnText:String = "Pre-attack text!";
         if (turnTexts.length > 0)
         {
             var textIdx = (activeEnemyBattle.totalTurns) % turnTexts.length;
@@ -611,12 +659,54 @@ class BattleSubState extends FlxSubState
 
     function changeTurn(playerIndex:Int):Void
     {
-        turnLogic.setTurn(playerIndex);
+        if (partyData.length == 0) return;
+
+        var startIndex = (playerIndex - 1) % partyData.length;
+        if (startIndex < 0) startIndex += partyData.length;
+
+        var selectedIndex = -1;
+        for (offset in 0...partyData.length)
+        {
+            var candidateIndex = (startIndex + offset) % partyData.length;
+            if (!partyData[candidateIndex].isDowned())
+            {
+                selectedIndex = candidateIndex;
+                break;
+            }
+        }
+
+        if (selectedIndex < 0) return;
+        turnLogic.setTurn(selectedIndex + 1);
         
         for (i in 0...interactUIs.length)
         {
-            interactUIs[i].setActive((i + 1) == playerIndex);
+            interactUIs[i].setActive((i + 1) == (selectedIndex + 1));
         }
+    }
+
+    function hasPendingPartyActions():Bool
+    {
+        for (member in partyData)
+        {
+            if (!member.isDowned() && !member.actionUsed) return true;
+        }
+        return false;
+    }
+
+    function findNextPendingPartyTurn(startIndex:Int):Int
+    {
+        if (partyData.length == 0) return -1;
+
+        var normalizedStart = startIndex % partyData.length;
+        if (normalizedStart < 0) normalizedStart += partyData.length;
+
+        for (offset in 0...partyData.length)
+        {
+            var memberIndex = (normalizedStart + offset) % partyData.length;
+            var member = partyData[memberIndex];
+            if (!member.isDowned() && !member.actionUsed) return memberIndex + 1;
+        }
+        return -1;
     }
 
     public function endBattle(isDefeatedOrSpared:Bool = true):Void

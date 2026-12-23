@@ -15,10 +15,9 @@ class AttackTrackUI extends FlxSpriteGroup
     public var characterId:String;
     public var isFinished:Bool = false;
     public var hasStarted:Bool = false;
+    public var inputEnabled:Bool = false;
     
     var speed:Float = 240.0;
-    var startDelay:Float = 0.0;
-    var delayTimer:Float = 0.0;
 
     var charIcon:FlxSprite;
     var hintSprite:FlxSprite;
@@ -31,16 +30,15 @@ class AttackTrackUI extends FlxSpriteGroup
     var targetX:Float = 135;
     public var onHit:HitEvaluation->Void;
 
-    public function new(characterId:String, trackIndex:Int, startDelay:Float = 0.0, speed:Float = 320.0)
+    public function new(characterId:String, trackIndex:Int, speed:Float = 320.0)
     {
-        var baseY:Float = (FlxG.height - 172) + (trackIndex * 46);
+        var baseY:Float = (FlxG.height - 172) + (trackIndex * 56);
         super(0, baseY);
 
         var charOffsetX = 15;
         var charOffsetY = 10;
         
         this.characterId = characterId;
-        this.startDelay = startDelay;
         this.speed = speed;
         scrollFactor.set(0, 0);
 
@@ -78,22 +76,47 @@ class AttackTrackUI extends FlxSpriteGroup
         var spawnX:Float = (FlxG.width / 2) + 100;
         pointSprite = new FlxSprite(spawnX, 4);
         pointSprite.loadGraphic(AssetPaths.hit_point__png);
-        pointSprite.visible = (startDelay <= 0);
+        pointSprite.visible = false;
         pointSprite.scrollFactor.set(0, 0);
 
         pointTrail = new FlxTrail(pointSprite, null, 12, 3, 0.2, 0.03);
-        pointTrail.visible = (startDelay <= 0);
+        pointTrail.visible = false;
         pointTrail.scrollFactor.set(0, 0);
 
         add(pointTrail); 
         add(pointSprite);
 
-        if (startDelay <= 0)
-        {
-            hasStarted = true;
-        }
-
         trace("Initialized AttackTrackUI for " + characterId + " at y=" + baseY);
+    }
+
+    public function startTrack():Void
+    {
+        if (hasStarted || isFinished) return;
+        hasStarted = true;
+        pointSprite.visible = true;
+        if (pointTrail != null) pointTrail.visible = true;
+    }
+
+    public function handleInput():Void
+    {
+        if (!inputEnabled || isFinished) return;
+        finishAttack(DamageCurve.evaluate(pointSprite.x - targetX));
+    }
+
+    public function setInputEnabled(enabled:Bool):Void
+    {
+        inputEnabled = enabled && hasStarted && !isFinished;
+
+        if (inputEnabled && pointSprite.x - targetX < -50.0)
+        {
+            finishAttack
+            ({
+                isMiss: true,
+                damagePercent: 0.0,
+                distance: Math.abs(pointSprite.x - targetX),
+                isLate: true
+            });
+        }
     }
 
     function setupCharacterIcon(charId:String):Void
@@ -119,29 +142,13 @@ class AttackTrackUI extends FlxSpriteGroup
     {
         super.update(elapsed);
 
-        if (isFinished) return;
-
-        // Handle delay for sequential / staggered party attacks
-        if (!hasStarted)
-        {
-            delayTimer += elapsed;
-            if (delayTimer >= startDelay)
-            {
-                hasStarted = true;
-                pointSprite.visible = true;
-                if (pointTrail != null) pointTrail.visible = true;
-            }
-            else
-            {
-                return;
-            }
-        }
+        if (isFinished || !hasStarted) return;
 
         pointSprite.x -= speed * elapsed;
 
         var signedDist:Float = pointSprite.x - targetX;
 
-        if (signedDist < -50.0)
+        if (inputEnabled && signedDist < -50.0)
         {
             finishAttack
             ({
@@ -153,17 +160,13 @@ class AttackTrackUI extends FlxSpriteGroup
             return;
         }
 
-        if (FlxG.keys.justPressed.Z || FlxG.keys.justPressed.ENTER)
-        {
-            var evaluation = DamageCurve.evaluate(signedDist);
-            finishAttack(evaluation);
-        }
     }
 
     function finishAttack(evaluation:HitEvaluation):Void
     {
         if (isFinished) return;
         isFinished = true;
+        inputEnabled = false;
 
         if (pointTrail != null)
         {

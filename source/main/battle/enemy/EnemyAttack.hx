@@ -264,9 +264,16 @@ class EnemyAttack extends FlxGroup
 
                         new FlxTimer().start(1, function(_) 
                         {
-                            if (playerBattle != null && playerBattle.animation.curAnim.name == "hurt")
+                            if (playerBattle != null && playerBattle.animation.curAnim != null && playerBattle.animation.curAnim.name == "hurt")
                             {
-                                playerBattle.playAnim("idleBattle", true);
+                                if (targetMember != null && targetMember.isDefending)
+                                {
+                                    playerBattle.playAnim("defend", true);
+                                }
+                                else
+                                {
+                                    playerBattle.playAnim("idleBattle", true);
+                                }
                             }
                         });
                     }

@@ -38,8 +38,8 @@ class NormalBattleBG extends FlxSpriteGroup
         switch (battleType)
         {
             case "special":
-                colorBack = 0xFF1A0515;
-                colorFront = 0xFF330A2A;
+                colorBack = 0xFF051A08;
+                colorFront = 0xFF0A3324;
 
             case "boss":
                 colorBack = 0xFF1A0000;
@@ -68,8 +68,8 @@ class NormalBattleBG extends FlxSpriteGroup
                 if (rotatingCircus.rotationSpeed == 0) FlxTween.tween(rotatingCircus, {rotationSpeed: 80}, 0.5, {ease: flixel.tweens.FlxEase.linear});
 
             case "normal" | _:
-                colorBack = 0xFF090311;
-                colorFront = 0xFF130821;
+                colorBack = 0xFF1A0515;
+                colorFront = 0xFF330A2A;
         }
 
         if (!specialBattle)

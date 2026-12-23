@@ -66,7 +66,7 @@ class BattleTargetUI extends FlxSpriteGroup
             hpLabel.loadGraphic(AssetPaths.hp_label__png, false);
             add(hpLabel);
 
-            // 3. YELLOW Mercy Bar with DARK ORANGE Background (0% default)
+            // 3. YELLOW Mercy Bar with DARK ORANGE Background 
 
             var mercyBar = new FlxBar(startBarX + 425, currentY + 20, LEFT_TO_RIGHT, barWidth, barHeight, enemy, "mercy", 0, 100);
             mercyBar.createFilledBar(0xFFFF712F, 0xFFFFFF00);

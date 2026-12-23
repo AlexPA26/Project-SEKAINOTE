@@ -8,6 +8,7 @@ class PartyMemberData
     public var maxHp:Int;
     public var attack:Int;
     public var defense:Int;
+    public var isDefending:Bool = false;
     
     public var downCount:Int = 0;
     public var actionUsed:Bool = false;
@@ -32,7 +33,18 @@ class PartyMemberData
 
     public function takeDamage(amount:Int):Void
     {
-        currentHp -= amount;
+        var appliedDamage:Int = amount;
+
+        if (isDefending)
+        {
+            appliedDamage = Math.ceil(amount * 0.67);
+            if (appliedDamage < 1 && amount > 0)
+            {
+                appliedDamage = 1;
+            }
+        }
+
+        currentHp -= appliedDamage;
         if (currentHp <= 0)
         {
             currentHp = 0;
@@ -50,6 +62,7 @@ class PartyMemberData
     public function resetTurn():Void
     {
         actionUsed = false;
+        isDefending = false;
     }
 
     public function getEffectiveAttack():Int

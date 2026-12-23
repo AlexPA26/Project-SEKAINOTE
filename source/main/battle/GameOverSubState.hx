@@ -9,11 +9,13 @@ import flixel.tweens.FlxEase;
 import flixel.tweens.FlxTween;
 import flixel.util.FlxColor;
 import flixel.util.FlxTimer;
+import main.battle.attack.enemy.BaseAttackPattern;
 
 class GameOverSubState extends FlxSubState
 {
     public static var deathCount:Int = 0;
 
+    var ogSoul:BaseAttackPattern;
     var breakingSoul:FlxSprite;
     var choiceSoul:FlxSprite;
     var gameOverImage:FlxSprite;
@@ -34,6 +36,15 @@ class GameOverSubState extends FlxSubState
     var canReset:Bool = true;
     
     var activeTimers:Array<FlxTimer> = [];
+    var soulStartX:Null<Float>;
+    var soulStartY:Null<Float>;
+
+    public function new(?soulX:Float, ?soulY:Float)
+    {
+        super();
+        soulStartX = soulX;
+        soulStartY = soulY;
+    }
 
     override public function create():Void
     {
@@ -46,8 +57,8 @@ class GameOverSubState extends FlxSubState
 
         if (FlxG.camera.angle != 0) FlxG.camera.angle = 0;
 
-        deathX = (FlxG.width - 20) / 2;
-        deathY = (FlxG.height - 16) / 2 - 50;
+        deathX = soulStartX != null ? soulStartX : (FlxG.width - 20) / 2;
+        deathY = soulStartY != null ? soulStartY : (FlxG.height - 16) / 2 - 50;
 
         // 2. Breaking Soul
         breakingSoul = new FlxSprite(deathX, deathY);

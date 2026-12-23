@@ -1,30 +1,88 @@
 package main.battle.attack.enemy;
 
+import flixel.FlxG;
 import flixel.FlxSprite;
 import main.battle.attack.enemy.attacks.RudinnAttacks.RudinnJewelAttack;
 import main.battle.attack.enemy.attacks.RudinnAttacks.RudinnSpadeSwarm;
 import main.battle.data.PartyMemberData;
 
-/**
- * Factory for instantiating enemy attack patterns by ID or name from JSON.
- * Add new enemy attack mappings here to make them available across the battle system.
- */
+typedef AttackOption =
+{
+    var id:String;
+    var weight:Float;
+}
+
+
 class AttackFactory
 {
     public static function create(attackIdOrName:String, arena:FlxSprite, soul:FlxSprite, data:Dynamic, ?target:PartyMemberData):BaseAttackPattern
     {
-        var normalizedId:String = attackIdOrName != null ? attackIdOrName.toLowerCase() : "";
-
-        if (normalizedId.indexOf("jewel") != -1 || normalizedId == "ruddin_a")
+        var id:String = normalizeId(attackIdOrName);
+        trace(id);
+        return switch (id)
         {
-            return new RudinnJewelAttack(arena, soul, data, target);
+            
+            case "rudinn_jewel": new RudinnJewelAttack(arena, soul, data, target);
+            case "rudinn_spade": new RudinnSpadeSwarm(arena, soul, data, target);
+
+            default: new RudinnJewelAttack(arena, soul, data, target);
         }
-        else if (normalizedId.indexOf("spade") != -1 || normalizedId == "ruddin_b" || normalizedId.indexOf("slow") != -1 && normalizedId.indexOf("jewel") == -1)
+    }
+
+    public static function createRandomForEnemy(enemyIdOrName:String, arena:FlxSprite, soul:FlxSprite, data:Dynamic, ?target:PartyMemberData):BaseAttackPattern
+    {
+        var enemyId:String = normalizeId(enemyIdOrName);
+
+        var selectedId:String = switch (enemyId)
         {
-            return new RudinnSpadeSwarm(arena, soul, data, target);
+            case "rudinn", "rudinn_dummy": pickWeightedAttack
+                ([
+                    { id: "rudinn_jewel", weight: 0.5 },
+                    { id: "rudinn_spade", weight: 0.5 }
+                ]);
+
+            default:
+                trace("Default Attack Reached!");
+                "rudinn_jewel";
         }
 
-        // Default fallback attack
-        return new RudinnJewelAttack(arena, soul, data, target);
+        return create(selectedId, arena, soul, data, target);
+    }
+
+    static function pickWeightedAttack(options:Array<AttackOption>):String
+    {
+        var totalWeight:Float = 0;
+        for (option in options)
+        {
+            totalWeight += option.weight;
+        }
+
+        var roll:Float = FlxG.random.float(0, totalWeight);
+        var runningTotal:Float = 0;
+
+        for (option in options)
+        {
+            runningTotal += option.weight;
+            if (roll <= runningTotal)
+            {
+                return option.id;
+            }
+        }
+
+        return options.length > 0 ? options[0].id : "rudinn_jewel";
+    }
+
+    static function normalizeId(value:String):String
+    {
+        if (value == null)
+        {
+            return "";
+        }
+
+        var normalized:String = value.toLowerCase();
+        normalized = StringTools.replace(normalized, " ", "_");
+        normalized = StringTools.replace(normalized, "-", "_");
+        normalized = StringTools.replace(normalized, ".", "_");
+        return normalized;
     }
 }

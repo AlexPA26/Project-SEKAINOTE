@@ -15,6 +15,7 @@ class TensionBar extends FlxSpriteGroup
 
     var bg:FlxSprite;
     var fillBar:FlxSprite;
+    var fillBarDeco:FlxSprite;
     var sprite:FlxSprite;
     var tpText:FlxText;
     var timer:Float = 0.25;
@@ -38,18 +39,28 @@ class TensionBar extends FlxSpriteGroup
         bg.scrollFactor.set(0, 0);
         add(bg);
 
+
         fillBar = new FlxSprite(startBgX, startY);
-        fillBar.makeGraphic(Std.int(barWidth), 1, 0xFFFFA200);
+        fillBar.makeGraphic(Std.int(barWidth), 1, 0xFFFFC35A);
+        fillBar.origin.set(0, 0);
         fillBar.scrollFactor.set(0, 0);
         add(fillBar);
+
+        
+        fillBarDeco = new FlxSprite(startBgX, startY);
+        fillBarDeco.makeGraphic(Std.int(barWidth), 3, 0xFFFFF1DA);
+        fillBarDeco.origin.set(0, 0);
+        fillBarDeco.scrollFactor.set(0, 0);
+        add(fillBarDeco);
 
         sprite = new FlxSprite((0 - offsetPosX * 2), startY);
         sprite.loadGraphic(AssetPaths.tensionBar__png, false);
         sprite.scrollFactor.set(0, 0);
         add(sprite);
 
-        tpText = new FlxText((0 - offsetPosX * 2), (offsetPosX * 2.5) - offsetPosXY + 100, 60, "0%", 32);
-        tpText.setFormat(AssetPaths.deltarune__otf, 32, FlxColor.WHITE, CENTER);
+        tpText = new FlxText((0 - offsetPosX * 2), (offsetPosX * 2.5) - offsetPosXY + 95, 100, "0", 34);
+        tpText.setFormat(AssetPaths.deltarune__otf, 34, FlxColor.WHITE, CENTER);
+        tpText.textField.wordWrap = false;
         tpText.scrollFactor.set(0, 0);
         add(tpText);
 
@@ -91,6 +102,10 @@ class TensionBar extends FlxSpriteGroup
         fillBar.scale.set(1, targetFillHeight);
         fillBar.y = bg.y + barHeight - targetFillHeight;
 
+        fillBarDeco.y = fillBar.y;
+        
+        fillBarDeco.visible = (currentTP > 0);
+
         if (currentTP >= maxTP)
         {
             fillBar.color = 0xFFFFFF83;
@@ -102,10 +117,10 @@ class TensionBar extends FlxSpriteGroup
         }
         else
         {
-            fillBar.color = 0xFFFFA200;
+            fillBar.color = 0xFFFFC35A;
             if (tpText != null)
             {
-                tpText.text = Std.int(currentTP) + "%";
+                tpText.text = Std.string(Std.int(currentTP));
                 tpText.color = FlxColor.WHITE;
             }
         }
@@ -120,7 +135,8 @@ class TensionBar extends FlxSpriteGroup
         FlxTween.tween(sprite, {x: targetSpriteX, y: targetY}, timer, {ease: FlxEase.quadInOut});
         FlxTween.tween(bg, {x: targetBgX, y: targetY}, timer, {ease: FlxEase.quadInOut});
         FlxTween.tween(fillBar, {x: targetBgX}, timer, {ease: FlxEase.quadInOut});
-        FlxTween.tween(tpText, {x: targetSpriteX - 10, y: targetY + 100}, timer,
+        FlxTween.tween(fillBarDeco, {x: targetBgX}, timer, {ease: FlxEase.quadInOut});
+        FlxTween.tween(tpText, {x: targetSpriteX - 25, y: targetY + 95}, timer,
         {
             ease: FlxEase.quadInOut,
             onUpdate: function(_) { updateVisuals(); }
@@ -133,7 +149,8 @@ class TensionBar extends FlxSpriteGroup
         var startSpriteX:Float = (0 - offsetPosX * 2);
         var startY:Float = (offsetPosX * 2.5) - offsetPosXY;
 
-        FlxTween.tween(sprite, {x: startSpriteX, y: startY}, timer * 2, {
+        FlxTween.tween(sprite, {x: startSpriteX, y: startY}, timer * 2,
+        {
             ease: FlxEase.quadIn,
             onComplete: function(_)
             {
@@ -141,7 +158,8 @@ class TensionBar extends FlxSpriteGroup
             }
         });
 
-        FlxTween.tween(bg, {x: startBgX, y: startY}, timer * 2, {
+        FlxTween.tween(bg, {x: startBgX, y: startY}, timer * 2,
+        {
             ease: FlxEase.quadIn,
             onComplete: function(_)
             {
@@ -149,7 +167,8 @@ class TensionBar extends FlxSpriteGroup
             }
         });
 
-        FlxTween.tween(fillBar, {x: startBgX}, timer * 2, {
+        FlxTween.tween(fillBar, {x: startBgX}, timer * 2,
+        {
             ease: FlxEase.quadIn,
             onComplete: function(_)
             {
@@ -157,7 +176,17 @@ class TensionBar extends FlxSpriteGroup
             }
         });
 
-        FlxTween.tween(tpText, {x: startSpriteX}, timer * 2, {
+        FlxTween.tween(fillBarDeco, {x: startBgX}, timer * 2,
+        {
+            ease: FlxEase.quadIn,
+            onComplete: function(_)
+            {
+                if (fillBarDeco != null) { fillBarDeco.destroy(); fillBarDeco = null; }
+            }
+        });
+
+        FlxTween.tween(tpText, {x: startSpriteX}, timer * 2,
+        {
             ease: FlxEase.quadIn,
             onComplete: function(_)
             {
