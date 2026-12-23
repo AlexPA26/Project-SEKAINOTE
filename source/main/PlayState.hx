@@ -117,8 +117,9 @@ class PlayState extends FlxState
 
 		var lines:Array<String> =
 		[
-			"* MARIQUEDRO POWER\n* NANDO PUTERO\n* ISAAC ES MIERDA",
-			"* 123456\n* FEOS TODOS"
+			"* This is a test\n* DIALOGUE LINES OMG\n* 3rd line Woah",
+			"* Test test test\n* Deltarune clone?",
+			"* Never finishing this (surely)"
 		];
 
 		dialogueBox.say(lines, function()
